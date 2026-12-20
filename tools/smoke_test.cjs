@@ -76,8 +76,8 @@ async function openOnlyScene(page, key, config) {
       return Object.fromEntries(['fish_carp','fish_whale_shark','bg_coast','char_lv1']
         .map(key=>[key,textures.get(key).source[0].scaleMode]));
     });
-    assert(textureFilters.fish_carp!==textureFilters.fish_whale_shark &&
-      textureFilters.fish_whale_shark===textureFilters.bg_coast,
+    assert(textureFilters.fish_carp===textureFilters.fish_whale_shark &&
+      textureFilters.fish_whale_shark!==textureFilters.bg_coast,
       'Texture interpolation policy missing');
     const combos=await page.evaluate(()=>{
       window.gameManagers.uiManager.openComboBook();
