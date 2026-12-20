@@ -48,14 +48,14 @@ async function openOnlyScene(page, key, config) {
     await page.waitForFunction(()=>window.gameManagers?._phaserGame?.scene?.isActive('IntroScene'),{timeout:30000});
     const header=await page.evaluate(()=>{
       const bar=document.getElementById('persistent-ui');
-      const rects=['gold-display','late-goal-display','book-open-btn','mute-btn','shop-open-btn']
+      const rects=['gold-display','late-goal-display','book-open-btn','mute-btn','shop-open-btn','settings-open-btn']
         .map(id=>({id,...(()=>{const r=document.getElementById(id).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};})()}));
       const barRect=bar.getBoundingClientRect();
       return {childIds:[...bar.children].map(n=>n.id),display:getComputedStyle(bar).display,
         rects,bar:{left:barRect.left,right:barRect.right,top:barRect.top,bottom:barRect.bottom,height:barRect.height},
         viewport:innerWidth,documentWidth:document.documentElement.scrollWidth};
     });
-    assert(header.childIds.join(',')==='gold-display,late-goal-display,book-open-btn,mute-btn,shop-open-btn','Unexpected mobile header structure');
+    assert(header.childIds.join(',')==='gold-display,late-goal-display,book-open-btn,mute-btn,shop-open-btn,settings-open-btn','Unexpected mobile header structure');
     assert(header.display==='grid','Expected compact mobile grid');
     assert(header.documentWidth<=header.viewport+1,'Header causes horizontal scrolling');
     assert(header.bar.left>=-1&&header.bar.right<=header.viewport+1&&header.bar.height<=46,'Header container too large');
@@ -151,7 +151,7 @@ async function openOnlyScene(page, key, config) {
         const header=document.getElementById('persistent-ui').getBoundingClientRect();
         const cards=[...document.querySelectorAll('.combo-sticker-burst-card')]
           .map(el=>el.getBoundingClientRect()).map(r=>({left:r.left,right:r.right}));
-        const headerItems=['gold-display','late-goal-display','book-open-btn','mute-btn','shop-open-btn']
+        const headerItems=['gold-display','late-goal-display','book-open-btn','mute-btn','shop-open-btn','settings-open-btn']
           .map(id=>document.getElementById(id).getBoundingClientRect())
           .map(r=>({left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height}));
         return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,

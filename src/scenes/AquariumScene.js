@@ -1,5 +1,7 @@
+import { fitBackgroundCover } from '../utils/ImagePresentation.js';
+import { fitWaterScene, setMarineSprite } from '../utils/WaterScene.js';
 import { FISH_TYPES } from '../models/FishData.js';
-import { getAquariumRegionHeights } from '../utils/AquariumLayout.js';
+import { getAquariumRegionHeights, getFishSlot, getFishBounds } from '../utils/AquariumLayout.js';
 import { getFishDisplayWidth } from '../utils/FishPresentation.js';
 import { getFishBehavior } from '../utils/FishBehavior.js';
 import { getEventFishTheme } from '../utils/EventFishVisual.js';
@@ -207,6 +209,7 @@ class AquariumScene extends Phaser.Scene {
     }
 
     create() {
+        fitWaterScene(this);
         this.model = window.gameManagers.playerModel;
         this.soundManager = window.gameManagers.soundManager;
 
@@ -227,7 +230,7 @@ class AquariumScene extends Phaser.Scene {
         this.activeThemeSets = [];
         this.magRadius = 150;
         this.magZoom = 3.1;
-        this.topUiSafeY = 226;
+        this.topUiSafeY = 255;
 
         const height = this.scale.height;
         this.regionCounts = [9, 10, 16, 14]; // Includes the two event-only species.
@@ -238,7 +241,6 @@ class AquariumScene extends Phaser.Scene {
         }
 
         this.drawBackground();
-        this.createBaseDecorations();
         this.createTitleAndButtons();
         const entryMoodState = this.getAquariumMoodState();
         this.currentMoodState = entryMoodState;
@@ -277,25 +279,11 @@ class AquariumScene extends Phaser.Scene {
             this.backgroundObjects.push(region);
         });
 
-        const reef = this.add.image(width / 2, height / 2, 'bg_aquarium')
-            .setDisplaySize(width, height).setDepth(0.1).setAlpha(0.67);
+        const reef = this.add.image(width / 2, height / 2, 'bg_aquarium').setDepth(0.1);
+        fitBackgroundCover(reef, width, height);
         this.backgroundObjects.push(reef);
-        const waveGraphics = this.add.graphics().setDepth(0.15);
-        this.backgroundObjects.push(waveGraphics);
-        const waveColors = [0x357b89, 0x1b4866, 0x142f53];
-        for (let i = 1; i < this.regionYStarts.length; i += 1) {
-            const y = this.regionYStarts[i];
-            waveGraphics.fillStyle(waveColors[i - 1], 0.28);
-            waveGraphics.beginPath();
-            waveGraphics.moveTo(0, y);
-            for (let x = 0; x <= width; x += 10) {
-                waveGraphics.lineTo(x, y - 8 * Math.sin(x * 0.045));
-            }
-            waveGraphics.lineTo(width, height);
-            waveGraphics.lineTo(0, height);
-            waveGraphics.closePath();
-            waveGraphics.fillPath();
-        }
+        const shade = this.add.rectangle(0, 0, width, 244, 0x031929, 0.44).setOrigin(0).setDepth(0.15);
+        this.backgroundObjects.push(shade);
 
         if ((this.model?.aquariumTankLevel || 1) >= 3) {
             const glow = this.add.rectangle(width / 2, height / 2, width, height, 0xffffff, 0.04).setDepth(0.18);
@@ -361,29 +349,6 @@ class AquariumScene extends Phaser.Scene {
         });
     }
 
-    createBaseDecorations() {
-        const width = this.scale.width;
-        const seaweedGraphics = this.add.graphics().setDepth(0.8);
-        const seaweedColors = [0x7bb18d, 0x4b8f75, 0x305c4d, 0x24413f];
-
-        for (let i = 0; i < 4; i += 1) {
-            const yBase = this.regionYStarts[i] + this.regionHeights[i];
-            for (let j = 0; j < 5; j += 1) {
-                const x = Phaser.Math.Between(50, width - 50);
-                const stemHeight = Phaser.Math.Between(18, 44);
-                seaweedGraphics.lineStyle(4, seaweedColors[i], 0.42);
-                seaweedGraphics.beginPath();
-                seaweedGraphics.moveTo(x, yBase);
-                for (let step = 1; step <= 5; step += 1) {
-                    const ty = yBase - (stemHeight / 5) * step;
-                    const tx = x + Math.sin(step * 1.4) * 5;
-                    seaweedGraphics.lineTo(tx, ty);
-                }
-                seaweedGraphics.strokePath();
-            }
-        }
-    }
-
     createTitleAndButtons() {
         const width = this.scale.width;
 
@@ -445,13 +410,13 @@ class AquariumScene extends Phaser.Scene {
 
     createButton(x, y, label, originX = 0) {
         const button = this.add.text(x, y, label, {
-            fontSize: '21px',
+            fontSize: '22px',
             fontFamily: 'Arial',
             color: '#ffffff',
             stroke: '#000000',
             strokeThickness: 4,
-            backgroundColor: '#153947',
-            padding: { x: 10, y: 6 }
+            backgroundColor: '#103544',
+            padding: { x: 9, y: 12 }
         }).setOrigin(originX, 0).setDepth(30).setInteractive({ useHandCursor: true });
 
         button.on('pointerover', () => button.setBackgroundColor('#49617c'));
@@ -466,7 +431,7 @@ class AquariumScene extends Phaser.Scene {
     applyFishVisual(sprite, fishData) {
         if (!sprite || !fishData) return;
 
-        sprite.setTexture(this.getFishTextureKey(fishData));
+        setMarineSprite(sprite, this.getFishTextureKey(fishData));
         sprite.clearTint();
 
         if (fishData.id === 'fish_moon_carp') {
@@ -541,11 +506,14 @@ class AquariumScene extends Phaser.Scene {
 
         this.hiddenFishCount = Math.max(0, displayFishIds.length - tank.maxFish);
 
-        displayFishIds.slice(0, tank.maxFish).forEach((fishId) => {
+        const visible = displayFishIds.slice(0, tank.maxFish);
+        const counts = [0, 0, 0, 0];
+        for (const id of visible) counts[FISH_TYPES.find(f => f.id === id).region - 1]++;
+        visible.forEach((fishId) => {
             const count = collection[fishId] || 0;
             const fishData = FISH_TYPES.find((fish) => fish.id === fishId);
             if (fishData) {
-                this.createFish(fishData, count);
+                this.createFish(fishData, count, counts[fishData.region - 1]);
             }
         });
 
@@ -562,25 +530,26 @@ class AquariumScene extends Phaser.Scene {
         }
     }
 
-    createFish(fishData, count) {
+    createFish(fishData, count, population = 1) {
         const width = this.scale.width;
         const regionIndex = fishData.region - 1;
         const growthStage = count >= 30 ? 2 : (count >= 15 ? 1 : 0);
-        const regionMinY = this.regionYStarts[regionIndex] + this.regionHeights[regionIndex] * 0.18;
-        const minY = regionIndex === 0 ? Math.max(regionMinY, this.topUiSafeY) : regionMinY;
-        const maxY = Math.max(minY + 12, this.regionYStarts[regionIndex] + this.regionHeights[regionIndex] * 0.82);
-
-        const fish = this.add.image(
-            Phaser.Math.Between(60, width - 60),
-            Phaser.Math.Between(minY, maxY),
-            this.getFishTextureKey(fishData)
-        ).setDepth(2);
+        const index = this.fishes.filter(f => f.homeRegion === regionIndex).length;
+        const decorSide = AQUARIUM_DECOR_ITEMS.filter(item =>
+            item.regionIndex === regionIndex && this.model.decorPurchased?.[item.id] > 0);
+        const slot = getFishSlot({
+            width, height: this.scale.height, regionIndex, regionStart: this.regionYStarts[regionIndex],
+            regionHeight: this.regionHeights[regionIndex], topUiSafeY: this.topUiSafeY, population, index, decorSide
+        });
+        const { left, laneTop, cellWidth, cellHeight } = slot;
+        const fish = this.add.image(left + cellWidth * 0.5, laneTop + cellHeight * (index % 2 ? 0.64 : 0.36),
+            this.getFishTextureKey(fishData)).setDepth(2);
         this.applyFishVisual(fish, fishData);
 
         const growthScales = [1, 1.16, 1.34];
         const sizeAdjust = (fishData.id === 'fish_carp' || fishData.id === 'fish_moon_carp') ? 0.86 : 1;
         const targetWidth = getFishDisplayWidth(fishData, 'aquarium', growthScales[growthStage] * sizeAdjust, Phaser.Math.FloatBetween(0.95, 1.05));
-        const baseScale = targetWidth / Math.max(1, fish.width);
+        const { baseScale, ...bounds } = getFishBounds(slot, fish, targetWidth);
         fish.setScale(baseScale);
         const eventTheme = getEventFishTheme(fishData);
         if (eventTheme) {
@@ -595,11 +564,7 @@ class AquariumScene extends Phaser.Scene {
         fish.fishData = fishData;
         fish.growthStage = growthStage;
         fish.homeRegion = regionIndex;
-        const halfHeight = Math.min(54, fish.displayHeight / 2);
-        fish.minY = Math.max(minY, this.regionYStarts[regionIndex] + halfHeight,
-            regionIndex === 0 ? this.topUiSafeY + halfHeight : 0);
-        fish.maxY = Math.max(fish.minY + 8, Math.min(maxY,
-            this.regionYStarts[regionIndex] + this.regionHeights[regionIndex] - halfHeight));
+        Object.assign(fish, bounds);
         fish.y = Phaser.Math.Clamp(fish.y, fish.minY, fish.maxY);
         fish.motionSeed = Phaser.Math.FloatBetween(0, Math.PI * 2);
         fish.feedState = null;
@@ -638,7 +603,7 @@ class AquariumScene extends Phaser.Scene {
         }
 
         if (fishData.id === 'fish_moray_eel') {
-            fish.setPosition(100, this.regionYStarts[3] + this.regionHeights[3] - 40);
+            fish.setPosition(fish.minX, fish.maxY);
             fish.isFixed = true;
             fish.direction = 1;
             fish.flipX = true;
@@ -682,7 +647,7 @@ class AquariumScene extends Phaser.Scene {
         return AQUARIUM_DECOR_ITEMS
             .filter((item) => item.regionIndex === regionIndex && (this.model.decorPurchased[item.id] || 0) > 0)
             .map((item) => ({
-                x: this.scale.width * item.xRatio,
+                x: this.scale.width * (item.xRatio < 0.5 ? 0.1 : 0.9),
                 y: this.regionYStarts[item.regionIndex] + this.regionHeights[item.regionIndex] - item.yOffset - 26
             }));
     }
@@ -698,7 +663,7 @@ class AquariumScene extends Phaser.Scene {
         const decorAnchors = this.getRegionDecorAnchors(fish.homeRegion);
         const roll = Math.random();
         let targetX = Phaser.Math.Between(56, width - 56);
-        let targetY = Phaser.Math.Between(fish.minY + 8, fish.maxY - 8);
+        let targetY = Phaser.Math.FloatBetween(fish.minY, fish.maxY);
 
         if (mood.id === 'lonely' && roll < 0.26) {
             targetX = Phaser.Math.Between(Math.round(width * 0.38), Math.round(width * 0.62));
@@ -745,8 +710,7 @@ class AquariumScene extends Phaser.Scene {
             targetX = friend.x + Phaser.Math.Between(-55, 55);
             targetY = friend.y + Phaser.Math.Between(-18, 18);
         }
-        const sideMargin = Math.min(width * 0.44, Math.max(48, fish.displayWidth / 2 + 8));
-        fish.targetX = Phaser.Math.Clamp(targetX, sideMargin, width - sideMargin);
+        fish.targetX = Phaser.Math.Clamp(targetX, fish.minX, fish.maxX);
         fish.targetY = Phaser.Math.Clamp(targetY, fish.minY, fish.maxY);
     }
 
@@ -799,7 +763,6 @@ class AquariumScene extends Phaser.Scene {
     }
 
     updateIdleFish(fish, time, delta) {
-        const width = this.scale.width;
         const dt = delta / 1000;
         const dx = fish.targetX - fish.x;
         const dy = fish.targetY - fish.y;
@@ -824,8 +787,7 @@ class AquariumScene extends Phaser.Scene {
             }
         }
 
-        const edge = Math.min(width * 0.44, Math.max(40, fish.displayWidth / 2 + 8));
-        fish.x = Phaser.Math.Clamp(fish.x, edge, width - edge);
+        fish.x = Phaser.Math.Clamp(fish.x, fish.minX, fish.maxX);
         fish.y = Phaser.Math.Clamp(fish.y, fish.minY, fish.maxY);
         fish.growthTrailTimer -= delta;
         if (fish.growthStage > 0 && fish.growthTrailTimer <= 0) {
@@ -1121,11 +1083,13 @@ class AquariumScene extends Phaser.Scene {
 
     createDecorSprite(item) {
         const regionBaseY = this.regionYStarts[item.regionIndex] + this.regionHeights[item.regionIndex];
-        const x = this.scale.width * item.xRatio;
-        const y = regionBaseY - item.yOffset;
+        const x = this.scale.width * (item.xRatio < 0.5 ? 0.1 : 0.9);
+        const y = regionBaseY - item.yOffset - (item.regionIndex === 3 ? 20 : 0);
         const objects = [];
 
-        const sprite = this.add.image(x, y, item.assetKey).setOrigin(0.5, 1).setScale(item.scale).setDepth(1.32);
+        const sprite = this.add.image(x, y, item.assetKey).setOrigin(0.5, 1).setDepth(1.32);
+        setMarineSprite(sprite, item.assetKey);
+        sprite.setScale(Math.min(112 / sprite.width, 90 / sprite.height, item.scale));
         const shadow = this.add.ellipse(
             x,
             y - 6,
@@ -1968,10 +1932,7 @@ class AquariumScene extends Phaser.Scene {
                     fish.y += dy * Math.min(0.08, dt * 2.1);
                     fish.direction = dx >= 0 ? 1 : -1;
                     fish.flipX = fish.direction === 1;
-                    fish.setScale(
-                        fish.baseScaleX * (1 + Math.sin(fish.feedState.nibbleTimer * 0.016) * 0.03),
-                        fish.baseScaleY * (1 - Math.sin(fish.feedState.nibbleTimer * 0.016) * 0.04)
-                    );
+                    fish.setScale(fish.baseScaleX * (1 + Math.sin(fish.feedState.nibbleTimer * 0.016) * 0.03));
                     fish.angle = Math.sin((time * 0.0035) + fish.feedState.orbitOffset) * 5;
 
                     if (Math.hypot(dx, dy) < 22 && fish.feedState.crumbTimer <= 0) {
@@ -1994,10 +1955,7 @@ class AquariumScene extends Phaser.Scene {
                         fish.feedState.crumbTimer -= delta;
                         fish.x = fish.feedState.targetX + Math.cos((time * 0.004) + fish.feedState.orbitOffset) * fish.feedState.orbitRadius;
                         fish.y = fish.feedState.targetY + Math.sin((time * 0.004) + fish.feedState.orbitOffset) * (fish.feedState.orbitRadius * 0.45);
-                        fish.setScale(
-                            fish.baseScaleX * (1 + Math.sin(fish.feedState.nibbleTimer * 0.03) * 0.04),
-                            fish.baseScaleY * (1 - Math.sin(fish.feedState.nibbleTimer * 0.03) * 0.06)
-                        );
+                        fish.setScale(fish.baseScaleX * (1 + Math.sin(fish.feedState.nibbleTimer * 0.03) * 0.04));
                         fish.angle = Math.sin(fish.feedState.nibbleTimer * 0.02) * 7;
 
                         if (fish.feedState.crumbTimer <= 0) {
@@ -2012,8 +1970,7 @@ class AquariumScene extends Phaser.Scene {
             }
 
             this.updateIdleFish(fish, time, delta);
-            const turnRatio = Math.max(0, ((fish.turnUntil || 0) - time) / 240);
-            fish.setScale(fish.baseScaleX * (1 - 0.28 * turnRatio), fish.baseScaleY);
+            fish.setScale(fish.baseScaleX);
             this.syncFishAttachments(fish, time);
         });
 

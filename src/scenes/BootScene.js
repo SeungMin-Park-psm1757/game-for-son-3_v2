@@ -1,3 +1,4 @@
+import { registerMarineFrames } from '../utils/WaterScene.js';
 import { chooseImageFilter } from '../utils/ImagePresentation.js';
 
 export default class BootScene extends Phaser.Scene {
@@ -10,10 +11,10 @@ export default class BootScene extends Phaser.Scene {
         console.log("BootScene: Preloading assets...");
 
         // 이미지 에셋 로드 (지역별 배경)
-        this.load.image('bg_freshwater', 'assets/harbor/bg_freshwater.png');
-        this.load.image('bg_coast', 'assets/harbor/bg_coast.png');
-        this.load.image('bg_sea', 'assets/harbor/bg_sea.png');
-        this.load.image('bg_treasure_island', 'assets/harbor/bg_treasure_island.png');
+        this.load.image('bg_freshwater', 'assets/cove-preview/freshwater.png');
+        this.load.image('bg_coast', 'assets/cove-preview/coast.png');
+        this.load.image('bg_sea', 'assets/cove-preview/sea.png');
+        this.load.image('bg_treasure_island', 'assets/cove-preview/treasure.png');
         this.load.image('lure', 'assets/harbor/lure.png');
 
         // 캐릭터 성장 스프라이트 변형 (Rod Power 1~20 레벨 전체 렌더링)
@@ -73,7 +74,7 @@ export default class BootScene extends Phaser.Scene {
         this.load.image('decor_kelp_arch', 'assets/harbor/decor_kelp_arch.png');
         this.load.image('decor_moon_rocks', 'assets/harbor/decor_moon_rocks.png');
         this.load.image('platform_dock', 'assets/harbor/platform_dock.png');
-        this.load.image('platform_pier', 'assets/harbor/platform_pier.png');
+        this.load.image('platform_pier', 'assets/cove-preview/pier.png');
         this.load.image('platform_boat', 'assets/harbor/platform_boat.png');
         this.load.image('platform_sandbar', 'assets/harbor/platform_sandbar.png');
 
@@ -104,7 +105,11 @@ export default class BootScene extends Phaser.Scene {
         this.load.image('item_pearl', 'assets/harbor/item_pearl.png');
         this.load.image('item_crown', 'assets/harbor/item_crown.png');
 
-        for (const key of ['bg_aquarium', 'fish_moon_carp', 'fish_storm_tuna']) {
+        this.load.image('bg_aquarium', 'assets/cove-preview/reef.png');
+        for (const sheet of ['marine', 'shallows', 'angler', 'river', 'salt', 'deep', 'boats']) {
+            this.load.image('cove_' + sheet, `assets/cove-preview/${sheet}.png`);
+        }
+        for (const key of ['fish_moon_carp', 'fish_storm_tuna']) {
             this.load.image(key, `assets/harbor/${key}.png`);
         }
 
@@ -113,6 +118,8 @@ export default class BootScene extends Phaser.Scene {
     }
 
     create() {
+        registerMarineFrames(this.textures);
+        this.textures.get('bg_aquarium').setFilter(Phaser.Textures.FilterMode.LINEAR);
         // Filter original high-res fish while keeping small pixel-art sprites crisp.
         const fishKeys = [
             'fish_pirami', 'fish_loach', 'fish_boonguh', 'fish_smelt', 'fish_catfish', 'fish_ssogari', 'fish_carp', 'fish_gamulchi',
@@ -121,7 +128,7 @@ export default class BootScene extends Phaser.Scene {
             'fish_flying_fish', 'fish_parrotfish', 'fish_lionfish', 'fish_moray_eel', 'fish_barracuda', 'fish_mahi_mahi', 'fish_giant_trevally', 'fish_sailfish', 'fish_hammerhead', 'fish_manta_ray', 'fish_giant_squid', 'fish_oarfish', 'fish_coelacanth', 'fish_golden_fish',
             'item_shoe', 'item_trash', 'item_treasure', 'item_treasure_map', 'item_pirates_sword', 'item_pearl', 'item_crown',
             'decor_coral_garden', 'decor_shell_bed', 'decor_bubble_fountain', 'decor_treasure_castle', 'decor_kelp_arch', 'decor_moon_rocks',
-            'platform_dock', 'platform_pier', 'platform_boat', 'platform_sandbar'
+            'platform_dock', 'platform_boat', 'platform_sandbar'
         ];
         [...fishKeys, 'bg_freshwater', 'bg_coast', 'bg_sea', 'bg_treasure_island'].forEach(key => {
             if (!this.textures.exists(key)) return;
@@ -133,6 +140,7 @@ export default class BootScene extends Phaser.Scene {
                 : Phaser.Textures.FilterMode.NEAREST);
         });
 
+        this.textures.get('platform_pier').setFilter(Phaser.Textures.FilterMode.LINEAR);
         // 에셋 로딩이 끝나면 IntroScene으로 전환
         this.scene.start('IntroScene');
     }

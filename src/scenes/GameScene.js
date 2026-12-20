@@ -1,3 +1,4 @@
+import { fitWaterScene, fitFishWidth, setMarineSprite, setRegionalFish } from '../utils/WaterScene.js';
 import { holdRate } from '../utils/FamilyPlay.js';
 import { fitBackgroundCover } from '../utils/ImagePresentation.js';
 import { getRandomFish, FISH_TYPES } from '../models/FishData.js';
@@ -144,6 +145,7 @@ export default class GameScene extends Phaser.Scene {
     }
 
     create() {
+        fitWaterScene(this);
         // --- 0. ?꾩뿭 ?곗씠??珥덇린??(?먮윭 諛⑹??? ---
         if (!window.gameManagers.fishData) {
             window.gameManagers.fishData = {
@@ -169,11 +171,11 @@ export default class GameScene extends Phaser.Scene {
         fitBackgroundCover(this.bg, width, height);
         this.bg.setInteractive(); // 諛곌꼍 ?대┃?쇰줈 ?싳떆 ?쒖옉
         this.water = this.bg; // 湲곗〈 肄붾뱶 ?명솚???꾪빐 water 蹂?섏뿉 ?좊떦
-        this.createPanoramaLayers(width, height);
+
+        if (this.region !== 4) this.applyWaterLighting(width, height);
         this.createWeeklyEventAtmosphere(width, height);
 
         // 臾쇨퀬湲??뚯븘?ㅻ땲???ㅻ（???앹꽦
-        this.createWanderingFishes();
 
         // ?곹깭李?UI (?꾩떆)
         const regionNames = { 1: "민물", 2: "연안", 3: "먼 바다", 4: "보물섬" };
@@ -184,6 +186,11 @@ export default class GameScene extends Phaser.Scene {
         }).setOrigin(0.5);
         // ?꾩옱 梨뺥꽣 紐⑺몴 ?쒖떆 UI
         this.updateGoalText();
+        {
+            this.uiElements.instruction.setY(height * 0.077).setFontSize(28)
+                .setBackgroundColor('#10213bbf').setPadding(14, 6);
+            this.uiElements.goalText.setY(height * 0.12).setFontSize(22);
+        }
         this.createWeeklyEventBanner(width);
 
         // 吏??퀎 UI 諛?罹먮┃???꾩튂 ?ㅼ젙 (罹먮┃?곌? ?꾩뿉 ?덉쑝硫?UI???꾨옒濡?
@@ -225,15 +232,18 @@ export default class GameScene extends Phaser.Scene {
 
         // 罹먮┃???뚮뜑留?
         const fishingSpot = this.getFishingSpotLayout(width, height);
-        this.createFishingSpotPlatform(fishingSpot);
+        const platform = this.createFishingSpotPlatform(fishingSpot).sprite;
         const charTexture = this.getCharacterTextureKey();
         this.character = this.add.image(fishingSpot.x, fishingSpot.charY, charTexture).setDepth(3);
 
-        // 罹먮┃???ш린 ?숈쟻 議곗젅 (?댁쟾 128px * 1.26 = 161px)
-        const targetCharSize = 160;
-        const charScale = targetCharSize / this.character.width;
-        this.character.setScale(charScale);
-        this.character.setData('baseScale', charScale);
+        this.fitAngler();
+        // The HUD and the angler swap sides between the shallow and deep regions.
+        const character = this.character.getBounds();
+        const deck = platform.getBounds();
+        const top = (uiTop ? this.uiElements.feverText.getBounds().bottom : deck.bottom) + 16;
+        const bottom = (uiTop ? character.top : this.uiElements.feverText.getBounds().top) - 16;
+        this.openWater = { top, bottom, height: bottom - top, width: width - 48 };
+        this.createWanderingFishes();
 
         this.fishingLine = this.add.graphics();
         this.fishingLine.setDepth(2.8);
@@ -411,15 +421,20 @@ export default class GameScene extends Phaser.Scene {
         return fishData?.textureKey || fishData?.id || 'fish_pirami';
     }
 
-    applyFishVisual(sprite, fishData, scale = null) {
+    applyFishVisual(sprite, fishData, scale = null, context = 'water') {
         if (!sprite || !fishData) return sprite;
 
-        sprite.setTexture(this.getFishTextureKey(fishData));
+        if (this.region === 4) setMarineSprite(sprite, this.getFishTextureKey(fishData));
+        else setRegionalFish(sprite, this.getFishTextureKey(fishData));
         sprite.clearTint();
 
         if (scale !== null) {
             // The argument is a logical display width, not a source-image scale.
-            sprite.setDisplaySize(scale, scale * sprite.height / Math.max(1, sprite.width));
+            const { width, height: waterHeight } = this.openWater;
+            const limit = context === 'reward' ? [width * 0.56, waterHeight * 0.52]
+                : context === 'approach' ? [width * 0.33, waterHeight * 0.26]
+                : [width * 0.28, waterHeight * 0.21];
+            sprite.setScale(fitFishWidth(sprite, scale, ...limit) / sprite.width);
         }
 
         if (fishData.id === 'fish_moon_carp') {
@@ -431,60 +446,17 @@ export default class GameScene extends Phaser.Scene {
         return sprite;
     }
 
-    createPanoramaLayers(width, height) {
-        const decor = [];
-        const horizonY = this.region <= 2 ? height * 0.24 : height * 0.18;
-
-        if (this.region === 1) {
-            const treeLine = this.add.graphics().setDepth(0.22);
-            treeLine.fillStyle(0x557f57, 0.22);
-            treeLine.fillRoundedRect(width * 0.06, horizonY - 36, width * 0.18, 48, 14);
-            treeLine.fillRoundedRect(width * 0.7, horizonY - 44, width * 0.2, 56, 16);
-            treeLine.fillStyle(0x88b778, 0.18);
-            treeLine.fillEllipse(width * 0.18, horizonY - 18, 120, 42);
-            treeLine.fillEllipse(width * 0.8, horizonY - 20, 138, 46);
-            decor.push(treeLine);
-        } else if (this.region === 2) {
-            const coastSilhouette = this.add.graphics().setDepth(0.22);
-            coastSilhouette.fillStyle(0x9a8c68, 0.22);
-            coastSilhouette.fillRoundedRect(width * 0.08, horizonY - 18, width * 0.24, 28, 10);
-            coastSilhouette.fillRoundedRect(width * 0.66, horizonY - 28, width * 0.18, 38, 10);
-            const buoy = this.add.circle(width * 0.84, height * 0.42, 8, 0xffc56b, 0.85).setDepth(0.4);
-            decor.push(coastSilhouette, buoy);
-        } else if (this.region === 3) {
-            const island = this.add.graphics().setDepth(0.22);
-            island.fillStyle(0x2f5d69, 0.24);
-            island.fillRoundedRect(width * 0.7, horizonY - 12, width * 0.16, 18, 8);
-            island.fillStyle(0x5ea66d, 0.26);
-            island.fillEllipse(width * 0.78, horizonY - 10, 92, 26);
-            const sail = this.add.triangle(width * 0.2, horizonY + 22, 0, 12, 0, -12, 26, 0, 0xffffff, 0.58).setDepth(0.35);
-            const hull = this.add.rectangle(width * 0.2, horizonY + 28, 32, 8, 0x5d3f2d, 0.7).setDepth(0.35);
-            decor.push(island, sail, hull);
-        } else if (this.region === 4) {
-            const treasureSky = this.add.graphics().setDepth(0.22);
-            treasureSky.fillStyle(0x6ec8f1, 0.12);
-            treasureSky.fillRoundedRect(width * 0.62, horizonY + 10, width * 0.18, 22, 10);
-            const bottle = this.add.rectangle(width * 0.2, height * 0.46, 14, 32, 0x78cfcf, 0.44).setDepth(0.42).setAngle(-20);
-            const cork = this.add.rectangle(width * 0.2, height * 0.445, 9, 6, 0xc58a47, 0.76).setDepth(0.43).setAngle(-20);
-            const gull = this.add.graphics().setDepth(0.25);
-            gull.lineStyle(3, 0x20384f, 0.18);
-            gull.beginPath();
-            gull.arc(width * 0.72, height * 0.12, 18, Math.PI * 1.1, Math.PI * 1.9, false);
-            gull.arc(width * 0.76, height * 0.12, 18, Math.PI * 1.1, Math.PI * 1.9, false);
-            gull.strokePath();
-            decor.push(treasureSky, bottle, cork, gull);
-        }
-
+    applyWaterLighting(width, height) {
         const dayTone = this.dayPhase === 'night'
             ? this.add.rectangle(width / 2, height / 2, width, height, 0x0e2348, 0.18).setDepth(0.28)
             : (this.dayPhase === 'sunset'
                 ? this.add.rectangle(width / 2, height / 2, width, height, 0xffcb87, 0.12).setDepth(0.28)
                 : null);
         if (dayTone) {
-            decor.push(dayTone);
+            this.panoramaDecor.push(dayTone);
         }
 
-        this.panoramaDecor = decor;
+
     }
 
     createWeeklyEventAtmosphere(width, height) {
@@ -622,18 +594,21 @@ export default class GameScene extends Phaser.Scene {
         return `char_lv${rodPower}`;
     }
 
+    fitAngler() {
+        const key = this.getCharacterTextureKey();
+        setMarineSprite(this.character, key);
+        const detailed = this.character.texture.key === 'cove_angler';
+        const scale = detailed ? 145 / this.character.height : 160 / this.character.width;
+        this.character.setScale(scale).setData('baseScale', scale);
+        return scale;
+    }
+
     updateCharacterTexture() {
         if (this.character) {
-            const newTexture = this.getCharacterTextureKey();
-            this.character.setTexture(newTexture);
-
-            // ?쒓컖???쇰뱶諛?(諛섏쭩?? - ?ш린媛 ?숈쟻?대?濡?蹂???ъ슜
-            const baseScale = this.character.getData('baseScale') || (160 / this.character.width);
-            this.character.setData('baseScale', baseScale);
-
+            const baseScale = this.fitAngler();
             this.tweens.add({
                 targets: this.character,
-                scale: { from: baseScale, to: baseScale * 0.86 },
+                scale: { from: baseScale * 0.86, to: baseScale },
                 duration: 300,
                 ease: 'Bounce.easeOut'
             });
@@ -664,10 +639,10 @@ export default class GameScene extends Phaser.Scene {
 
     getFishingSpotLayout(width, height) {
         const layouts = {
-            1: { x: width * 0.5, charY: height * 0.82, platformY: height * 0.87, width: 174, height: 48, type: 'dock' },
-            2: { x: width * 0.5, charY: height * 0.72, platformY: height * 0.78, width: 188, height: 54, type: 'sandbar' },
-            3: { x: width * 0.5, charY: height * 0.17, platformY: height * 0.23, width: 178, height: 54, type: 'boat' },
-            4: { x: width * 0.5, charY: height * 0.19, platformY: height * 0.25, width: 182, height: 52, type: 'pier' }
+            1: { x: width * 0.5, charY: height * 0.87 - 67, platformY: height * 0.87, width: 174, height: 48, type: 'dock' },
+            2: { x: width * 0.5, charY: height * 0.78 - 67, platformY: height * 0.78, width: 188, height: 54, type: 'sandbar' },
+            3: { x: width * 0.5, charY: height * 0.25 - 67, platformY: height * 0.25, width: 178, height: 54, type: 'boat' },
+            4: { x: width * 0.46, charY: height * 0.25 - 67, platformY: height * 0.25, width: 240, height: 96, type: 'pier' }
         };
         return layouts[this.region] || layouts[1];
     }
@@ -681,18 +656,11 @@ export default class GameScene extends Phaser.Scene {
             0x071520,
             0.26
         ).setDepth(2.15);
-        const assetConfig = {
-            dock: { key: 'platform_dock', width: layout.width * 1.08, height: layout.height * 1.86, yOffset: 10 },
-            pier: { key: 'platform_pier', width: layout.width * 1.1, height: layout.height * 1.9, yOffset: 10 },
-            boat: { key: 'platform_boat', width: layout.width * 1.04, height: layout.height * 1.74, yOffset: 7 },
-            sandbar: { key: 'platform_sandbar', width: layout.width * 1.06, height: layout.height * 1.58, yOffset: 8 }
-        };
-
-        const config = assetConfig[layout.type] || assetConfig.dock;
-        const sprite = this.add.image(layout.x, layout.platformY + config.yOffset, config.key)
-            .setDisplaySize(config.width, config.height)
-            .setDepth(2.24);
-
+        const sprite = layout.type === 'pier'
+            ? this.add.image(layout.x, layout.platformY, 'platform_pier').setDisplaySize(layout.width, layout.height)
+            : this.add.image(layout.x, layout.platformY, 'cove_boats', 'platform_' + layout.type);
+        if (layout.type !== 'pier') sprite.setScale(224 / sprite.width);
+        sprite.setDepth(2.24);
         return { shadow, sprite };
     }
 
@@ -1019,7 +987,7 @@ export default class GameScene extends Phaser.Scene {
         for (let i = 0; i < numFishes; i++) {
             const fData = chosenSchool && i < 3 ? chosenSchool : getRandomFish(0, this.region, 1, 0, 1, { avoidSpecialItems: true });
             const x = Phaser.Math.Between(-100, this.scale.width + 100) + (chosenSchool && i < 3 ? (i * 42) : 0);
-            const y = Phaser.Math.Between(Math.round(this.scale.height * 0.4), Math.round(this.scale.height * 0.88));
+            const y = Phaser.Math.Between(Math.ceil(this.openWater.top + 60), Math.floor(this.openWater.bottom - 60));
             const fish = this.add.image(x, y, this.getFishTextureKey(fData));
             this.applyFishVisual(fish, fData, getFishDisplayWidth(fData, 'water'));
             fish.setTint(0xbadfe6).setAlpha(0.72).setDepth(0);
@@ -1340,7 +1308,7 @@ export default class GameScene extends Phaser.Scene {
             else { startX = lureX + Phaser.Math.Between(-100, 100); startY = lureY - Phaser.Math.Between(100, 200); }
 
             const fishSprite = this.add.image(startX, startY, this.getFishTextureKey(fData));
-            this.applyFishVisual(fishSprite, fData, getFishDisplayWidth(fData, 'approach', isBiter ? catchFeel.biterScale : 1));
+            this.applyFishVisual(fishSprite, fData, getFishDisplayWidth(fData, 'approach', isBiter ? catchFeel.biterScale : 1), 'approach');
             fishSprite.setDepth(isBiter ? 1.2 : 1);
             fishSprite.setAlpha(isBiter ? 0.95 : 0.76);
             fishSprite.flipX = (startX > lureX); // 李뚮? 諛붾씪蹂대룄濡?
@@ -2066,7 +2034,7 @@ export default class GameScene extends Phaser.Scene {
             this.catchReveal = null;
         }
         const x = this.scale.width / 2;
-        const y = this.scale.height * 0.42;
+        const y = (this.openWater.top + this.openWater.bottom) / 2;
         const targetWidth = Math.min(this.scale.width * 0.62,
             getFishDisplayWidth(fishData, 'catch') * 1.05);
         const theme = getEventFishTheme(fishData);
@@ -2075,7 +2043,8 @@ export default class GameScene extends Phaser.Scene {
             ringColor, 0.14).setStrokeStyle(3, ringColor, 0.78).setDepth(14);
         const image = this.add.image(x, y, this.getFishTextureKey(fishData))
             .setDepth(15).setAlpha(0);
-        this.applyFishVisual(image, fishData, targetWidth);
+        this.applyFishVisual(image, fishData, targetWidth, 'reward');
+        backdrop.setDisplaySize(image.displayWidth * 1.24, image.displayHeight * 1.18);
         image.setScale(image.scaleX * 0.72, image.scaleY * 0.72);
         this.catchReveal = { image, backdrop };
         this.tweens.add({ targets: image, alpha: 1,
@@ -2181,7 +2150,7 @@ export default class GameScene extends Phaser.Scene {
         }
 
         this.uiElements.instruction.setText(`${this.currentFish.name}를 잡았어!`);
-        this.showFloatingNotice(catchFeel.successNotice, '#ffe082');
+        this.showFloatingNotice(catchFeel.successNotice, '#ffe082', this.region === 4 ? 0.35 : 0.3);
         this.showEventCatchEffect(this.currentFish);
         this.showCatchReveal(this.currentFish, isBossCatch);
 
@@ -2898,9 +2867,14 @@ export default class GameScene extends Phaser.Scene {
 
         // 臾쇨퀬湲??ㅻ（???대룞
         if (this.wanderingFishes) {
-            const bounds = { minY: this.scale.height * 0.4, maxY: this.scale.height * 0.89 };
+            const bounds = {};
             this.wanderingFishes.forEach(fish => {
+                const margin = fish.displayHeight / 2 + 8;
+                bounds.minY = this.openWater.top + margin;
+                bounds.maxY = this.openWater.bottom - margin;
                 advanceAmbientFish(fish, delta, time, bounds);
+                const reveal = this.catchReveal?.image;
+                fish.setAlpha(reveal?.active ? 0.72 - 0.68 * reveal.alpha : 0.72);
                 const halfWidth = fish.displayWidth / 2;
                 if ((fish.direction === 1 && fish.x > this.scale.width + halfWidth) ||
                     (fish.direction === -1 && fish.x < -halfWidth)) {
@@ -2972,8 +2946,9 @@ export default class GameScene extends Phaser.Scene {
         // --- ?ㅽ뵆?쇱씤 ?싳떙以?洹몃━湲?(罹먮┃??~ 李? ---
         this.fishingLine.clear();
         if (this.lure && this.lure.visible && this.character) {
-            const rodTipX = this.character.x + this.character.displayWidth * 0.427;
-            const rodTipY = this.character.y - this.character.displayHeight * 0.323;
+            const detailed = this.character.texture.key === 'cove_angler';
+            const rodTipX = this.character.x + this.character.displayWidth * (detailed ? 0.43 : 0.427);
+            const rodTipY = this.character.y - this.character.displayHeight * (detailed ? 0.26 : 0.323);
             const lureX = this.lure.x;
             const lureY = this.lure.y;
 

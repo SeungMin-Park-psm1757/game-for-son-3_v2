@@ -70,15 +70,15 @@ export default class IntroScene extends Phaser.Scene {
             strokeThickness: 4
         }).setOrigin(0.5);
 
+        const ui = window.gameManagers.uiManager;
         const refreshMath = () => subtitle.setText(localStorage.getItem('fishing.math') === '2'
-            ? '⚙ 계산 설정   2단계   24 ± 7   +30%  ↔'
-            : '⚙ 계산 설정   1단계   8 ± 3   +20%  ↔');
+            ? '⚙ 설정   ·   계산 2단계   24 ± 7   +30%'
+            : '⚙ 설정   ·   계산 1단계   8 ± 3   +20%');
         refreshMath();
-        subtitle.setBackgroundColor('#17383e').setColor('#ffe39e').setPadding(14, 8)
-            .setInteractive({ useHandCursor: true }).on('pointerdown', () => {
-                localStorage.setItem('fishing.math', localStorage.getItem('fishing.math') === '2' ? '1' : '2');
-                refreshMath();
-            });
+        this.events.on('math-changed', refreshMath);
+        this.events.once('shutdown', () => this.events.off('math-changed', refreshMath));
+        subtitle.setBackgroundColor('#17383e').setColor('#ffe39e').setPadding(18, 10)
+            .setInteractive({ useHandCursor: true }).on('pointerup', () => ui.openSettings());
         const titleHeight = titleText.getBounds().height;
         const subtitleHeight = subtitle.getBounds().height;
 

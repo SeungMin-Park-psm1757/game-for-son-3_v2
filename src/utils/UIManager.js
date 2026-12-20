@@ -980,6 +980,27 @@ export default class UIManager {
     }
 
     // --- 상시 UI ---
+    openSettings() {
+        if (this.currentPopup || this.isQuizActive || this.settingsDialog.open) return;
+        const scene = window.gameManagers._phaserGame.scene.getScenes(true)[0];
+        if (!scene) return;
+        const level = localStorage.getItem('fishing.math') === '2' ? '2' : '1';
+        const dialog = this.settingsDialog;
+        dialog.querySelector('input[value="' + level + '"]').checked = true;
+        dialog.onchange = (event) => {
+            localStorage.setItem('fishing.math', event.target.value);
+            scene.events.emit('math-changed');
+        };
+        // Keep the bite, reward and scene timers still while choosing a level.
+        scene.scene.pause();
+        dialog.onclose = () => {
+            if (scene.scene.isPaused()) scene.scene.resume();
+            this.settingsBtn.focus({ preventScroll: true });
+        };
+        dialog.showModal();
+        dialog.querySelector('input:checked').focus();
+    }
+
     initPersistentUI() {
         this.persistentContainer = document.createElement('div');
         this.persistentContainer.id = 'persistent-ui';
@@ -1028,7 +1049,33 @@ export default class UIManager {
         this.persistentContainer.appendChild(this.bookBtn);
         this.persistentContainer.appendChild(this.muteBtn);
         this.persistentContainer.appendChild(this.shopBtn);
-        document.body.appendChild(this.persistentContainer);
+        this.settingsBtn = document.createElement('button');
+        this.settingsBtn.id = 'settings-open-btn';
+        this.settingsBtn.className = 'persistent-btn';
+        this.settingsBtn.textContent = '⚙ 설정';
+        this.settingsBtn.setAttribute('aria-haspopup', 'dialog');
+        this.settingsBtn.onclick = () => this.openSettings();
+        this.persistentContainer.appendChild(this.settingsBtn);
+        this.settingsDialog = document.createElement('dialog');
+        this.settingsDialog.id = 'math-settings';
+        this.settingsDialog.setAttribute('aria-labelledby', 'settings-title');
+        this.settingsDialog.innerHTML = `
+            <form method="dialog">
+                <header><h2 id="settings-title">⚙ 설정</h2><button aria-label="닫기">닫기 ×</button></header>
+                <fieldset><legend>계산 문제를 골라요</legend>
+                    <label><input type="radio" name="math" value="1">
+                        <span><b>1단계 · 한 자리 ± 한 자리</b>
+                        <strong>8 + 3　　9 − 4</strong>
+                        정답 +20%　다시 맞히면 +10%</span></label>
+                    <label><input type="radio" name="math" value="2">
+                        <span><b>2단계 · 두 자리 ± 한 자리</b>
+                        <strong>28 + 7　　32 − 8</strong>
+                        정답 +30%　다시 맞히면 +15%</span></label>
+                </fieldset>
+                <p>고르면 이 기기에 바로 저장돼요.</p>
+                <button class="resume">게임으로 돌아가기</button>
+            </form>`;
+        document.body.append(this.persistentContainer, this.settingsDialog);
 
         this.playerModel.subscribe(() => this.updatePersistentUI());
         window.addEventListener('resize', this.syncPersistentUIHeightBound);
@@ -1060,10 +1107,9 @@ export default class UIManager {
             const label = selectedBait
                 ? `${selectedBait.emoji} ${selectedBait.name}`
                 : (goal?.shortLabel || '다음 목표 보기');
-            const compactLabel = compactHeader
-                ? label.replace(/^다음 추천:\s*/, '').replace(/\s*가능$/, '')
-                : label;
-            this.goalDisplay.innerText = `🎯 ${compactLabel}`;
+            this.goalDisplay.innerText = compactHeader
+                ? (selectedBait ? `${selectedBait.emoji} 미끼` : '🎯 목표')
+                : `🎯 ${label}`;
             this.goalDisplay.title = goal ? `${goal.title} - ${goal.detail}` : '다음에 할 일을 추천해요';
             this.goalDisplay.dataset.action = goal?.action || 'bait';
         }

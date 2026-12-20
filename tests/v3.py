@@ -15,6 +15,8 @@ with sync_playwright() as pw:
    box=p.locator('canvas').bounding_box()
    return box['x']+box['width']/2,box['y']+box['height']*y/1280
   p.touchscreen.tap(*point(p.evaluate("window.gameManagers._phaserGame.scene.getScene('IntroScene').introElements.subtitle.y")))
+  p.locator('#math-settings input[value="2"]').tap()
+  p.locator('#math-settings .resume').tap()
   p.reload()
   p.wait_for_function("window.gameManagers?._phaserGame.scene.isActive('IntroScene')")
   assert p.evaluate("localStorage.getItem('fishing.math')")=='2'

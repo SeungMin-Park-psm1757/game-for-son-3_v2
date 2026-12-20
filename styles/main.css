@@ -2265,3 +2265,72 @@ body.modal-open #ui-layer { z-index: 50; }
     margin-bottom: 0;
 }
 #ui-layer .fish-card h3 { margin-block: 5px; }
+
+/* Shared controls and the two portrait water scenes */
+#game-container.water-scene::after { display: none; }
+#game-container.water-scene canvas { filter: none; }
+#persistent-ui #settings-open-btn {
+    grid-area: settings;
+    min-height: 42px;
+    color: #ffdf90 !important;
+    font-weight: bold;
+    white-space: nowrap;
+    touch-action: manipulation;
+}
+@media (max-width: 500px) {
+    #persistent-ui {
+        grid-template-areas: "gold goal book mute shop settings";
+        grid-template-columns: minmax(60px, 1.1fr) minmax(42px, 1fr) 53px 42px 53px 62px;
+        gap: 3px;
+    }
+    #persistent-ui .persistent-btn { padding: 2px; font-size: 12px; height: 42px; }
+    #persistent-ui #settings-open-btn { font-size: 14px; }
+    #persistent-ui #mute-btn { width: 42px; }
+    #persistent-ui #gold-display { padding: 2px 4px; }
+    #persistent-ui #late-goal-display { text-align:center; }
+}
+#math-settings {
+    margin: auto;
+    width: min(366px, 93vw);
+    max-height: 92dvh;
+    padding: 18px;
+    border: 3px double #bf9252;
+    border-radius: 14px;
+    color: #163841;
+    background: linear-gradient(145deg,#fff9e9,#f4e3be);
+    box-shadow: 0 0 0 4px #153641, 0 18px 48px #00142099;
+    font-family: 'Malgun Gothic',system-ui,sans-serif;
+}
+#math-settings::backdrop { background: #041b2bb8; }
+#math-settings header { display:flex; align-items:center; justify-content:space-between; }
+#math-settings button {
+    font: inherit;
+    font-weight: bold;
+    padding: 8px 13px;
+    min-height: 44px;
+    color: #22464f;
+    background: #fff7df;
+    border: 1px solid #bd995e;
+    border-radius: 8px;
+    cursor: pointer;
+}
+#math-settings fieldset { border: 0; margin: 14px 0; min-width: 0; }
+#math-settings legend { font-size: 16px; font-weight: bold; }
+#math-settings label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 2px solid #d0b785;
+    border-radius: 10px;
+    background: #fff9eb;
+    margin-top: 10px;
+    padding: 15px 10px;
+    cursor: pointer;
+    font-size: 13px;
+}
+#math-settings label:has(:checked) { background: #d8f3e8; border-color: #167569; }
+#math-settings input { width: 21px; height: 21px; accent-color: #13685b; flex: none; }
+#math-settings b { font-size: clamp(14px,4.3vw,17px); }
+#math-settings strong { display:block; margin: 7px 0; color:#166557; font-size: 19px; }
+#math-settings p { text-align:center; margin: 10px auto 16px; font-size:13px; }
+#math-settings .resume { width:100%; background:#164d52; color:#fff2cc; min-height:48px; }
