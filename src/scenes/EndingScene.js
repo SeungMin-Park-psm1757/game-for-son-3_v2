@@ -8,7 +8,8 @@ export default class EndingScene extends Phaser.Scene {
         const height = this.scale.height;
 
         // 따뜻한 황금색 배경
-        this.cameras.main.setBackgroundColor('#FFF8DC');
+        this.add.image(width / 2, height / 2, 'harbor').setDisplaySize(width, height);
+        this.add.rectangle(width / 2, height / 2, width, height, 0x101d34, 0.38);
         this.cameras.main.fadeIn(1000);
 
         // 별 파티클 배경
@@ -51,30 +52,30 @@ export default class EndingScene extends Phaser.Scene {
         this.storyLines = storyLines;
 
         // 대화 배경 박스
-        this.dialogBg = this.add.rectangle(width / 2, height * 0.75, width * 0.9, 180, 0x000000, 0.7)
+        this.dialogBg = this.add.rectangle(width / 2, height * 0.75, width * 0.9, 252, 0x102c39, 0.96).setStrokeStyle(4, 0xe2bd78)
             .setDepth(10);
 
-        // 초상화 (시각적 크기 약 230px 타겟)
-        this.portrait = this.add.image(120, height * 0.75, 'char_jeongwoo').setDepth(11);
-        const targetPortraitSize = 230;
+        // 초상화 (시각적 크기 약 200px 타겟)
+        this.portrait = this.add.image(135, height * 0.75, 'char_jeongwoo').setDepth(11);
+        const targetPortraitSize = 200;
         const basePortraitScale = targetPortraitSize / this.portrait.width;
         this.portrait.setScale(basePortraitScale);
         this.portrait.setData('baseScale', basePortraitScale);
 
         // 이름표
-        this.speakerText = this.add.text(240, height * 0.75 - 60, '', {
+        this.speakerText = this.add.text(240, height * 0.75 - 105, '', {
             fontSize: '28px', fontFamily: 'Arial', color: '#FFD700',
             fontStyle: 'bold', stroke: '#000', strokeThickness: 2
         }).setDepth(11);
 
         // 본문 텍스트
-        this.dialogText = this.add.text(240, height * 0.75 - 20, '', {
+        this.dialogText = this.add.text(240, height * 0.75 - 62, '', {
             fontSize: '24px', fontFamily: 'Arial', color: '#FFFFFF',
-            wordWrap: { width: width * 0.65 }, lineSpacing: 8
+            wordWrap: { width: width * 0.59 }, lineSpacing: 8
         }).setDepth(11);
 
         // 계속 안내
-        this.continueHint = this.add.text(width / 2, height * 0.75 + 70, '[ 화면을 탭(클릭)하세요 ]', {
+        this.continueHint = this.add.text(width / 2, height * 0.75 + 102, '[ 화면을 탭(클릭)하세요 ]', {
             fontSize: '18px', fontFamily: 'Arial', color: '#AAAAAA'
         }).setOrigin(0.5).setDepth(11);
 
@@ -86,13 +87,13 @@ export default class EndingScene extends Phaser.Scene {
         // 타이틀
         this.add.text(width / 2, height * 0.15, '🎉 THE END 🎉', {
             fontSize: '72px', fontFamily: 'Arial', color: '#FFD700',
-            stroke: '#8B4513', strokeThickness: 8,
+            stroke: '#102c39', strokeThickness: 8,
             shadow: { offsetX: 3, offsetY: 3, color: '#000', blur: 5, fill: true }
         }).setOrigin(0.5).setDepth(5);
 
         this.add.text(width / 2, height * 0.28, '정우의 낚시 대모험 — 完', {
-            fontSize: '32px', fontFamily: 'Arial', color: '#8B4513',
-            stroke: '#FFF8DC', strokeThickness: 3
+            fontSize: '32px', fontFamily: 'Arial', color: '#ffedb7',
+            stroke: '#102c39', strokeThickness: 3
         }).setOrigin(0.5).setDepth(5);
 
         // 첫 대사 표시
@@ -120,7 +121,7 @@ export default class EndingScene extends Phaser.Scene {
         }
 
         // 등장 애니메이션
-        const baseScale = this.portrait.getData('baseScale') || (230 / this.portrait.width);
+        const baseScale = this.portrait.getData('baseScale') || (200 / this.portrait.width);
         this.tweens.add({ targets: this.portrait, scale: { from: baseScale * 0.88, to: baseScale }, duration: 200 });
     }
 
@@ -135,7 +136,7 @@ export default class EndingScene extends Phaser.Scene {
         const height = this.scale.height;
 
         this.add.text(width / 2, height * 0.5, '감사합니다! 정우가 훌륭한 오빠가 되었습니다!\n\n🐟 물고기도, 가족도, 모두 행복합니다 🐟', {
-            fontSize: '28px', fontFamily: 'Arial', color: '#8B4513',
+            fontSize: '28px', fontFamily: 'Arial', color: '#ffedb7',
             align: 'center', lineSpacing: 10
         }).setOrigin(0.5).setDepth(20);
 

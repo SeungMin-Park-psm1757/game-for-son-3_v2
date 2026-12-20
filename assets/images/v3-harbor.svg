@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="320" viewBox="0 0 180 320" shape-rendering="crispEdges">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#162b56"/><stop offset=".62" stop-color="#c98384"/><stop offset="1" stop-color="#ffca76"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#458e99"/><stop offset=".48" stop-color="#184a61"/><stop offset="1" stop-color="#101c34"/></linearGradient>
+ <pattern id="ripples" width="51" height="24" patternUnits="userSpaceOnUse"><path fill="#96e6cc" opacity=".38" d="M1 3h9v1H1zM22 12h16v1H22zM44 17h5v1h-5zM13 20h4v1h-4z"/><path stroke="#102139" opacity=".5" d="M4 8h15m11 9h12M0 15h7"/></pattern>
+ <g id="pine"><path fill="#102a36" d="M0 0l-4 11h2l-5 9h3l-5 10h8v5h2v-5h7L4 20h2l-4-9h2Z"/><path fill="#38716a" d="M0 0v8l-4 3zm0 9v6l-7 5zm0 9v7l-9 5z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h180v128H0z"/>
+<circle cx="148" cy="74" r="23" fill="#ffd77c" opacity=".3"/><circle cx="148" cy="74" r="16" fill="#ffe5a4"/>
+<path stroke="#ffcd97" stroke-width="2" d="M0 63h24m-14-3h41m76 22h53m-21-5h21M0 86h67"/>
+<path fill="#805a73" d="M0 84l12 7 10-4 14 10 19-2 38 16 32-13 17 5 27-14 11 4v37H0z"/>
+<path fill="#404463" d="M0 93l32 16 37 8 63-5 22-4 26-12v37H0z"/>
+<path fill="url(#sea)" d="M0 124h180v196H0z"/>
+<path fill="#ffcb75" opacity=".65" d="M143 124h12l8 4h-29zm-8 8h26v2h-26zm10 5h23v2h-23zm-7 5h20v2h-20zm9 6h18v1h-18zm-7 9h15v2h-15zm11 9h10v1h-10z"/>
+<path fill="url(#ripples)" d="M0 124h180v196H0z"/>
+<path fill="#17283f" d="M0 103h18l5 9h10l10 14h9v5H0z"/>
+<path fill="#fff7b3" opacity=".35" d="M16 74L125 26v33L16 76z"/>
+<path fill="#ffdc94" d="M12 77h7l4 30H8z"/><path fill="#a7433b" d="M11 84h9v7H10zm-2 14h13v6H9z"/>
+<path fill="#192234" d="M8 77h15v3H8zm1-6 6-7 7 7zM13 100h4v7h-4z"/>
+<path fill="#fff9ac" d="M11 71h9v6h-9z"/>
+<use href="#pine" x="2" y="85"/><use href="#pine" x="173" y="165"/><use href="#pine" x="161" y="181"/>
+<path fill="#0c2131" d="M180 192l-19 6-14 15h33zM0 235l24 16 5 13 21 11-9 6H0zm180 28-23 12-7 13-28 12-4 20h62z"/>
+<use href="#pine" x="10" y="217"/><use href="#pine" x="2" y="203"/><use href="#pine" x="175" y="245"/>
+<path stroke="#ffe99b" d="M4 31h1m7 1h2m7 12h1m132-27h2m7 20h1m6-14h2M13 195h2m-6 4h1m160 33h2m-5 8h1M36 290h2m12 8h1m94-15h2"/>
+</svg>

@@ -2173,3 +2173,95 @@ body.modal-open #game-container canvas {
     }
     .combo-sticker-burst-emoji { font-size: 23px; }
 }
+
+/* V3 • sunlit water, dark timber and brass */
+body {
+    background: linear-gradient(#08132aac, #071622ce), url('../assets/images/v3-harbor.svg') center 42% / cover #07161f;
+    image-rendering: pixelated;
+}
+#game-container canvas {
+    image-rendering: pixelated;
+    box-shadow: 0 0 0 3px #ac8850, 0 0 65px #030f19;
+    filter: saturate(.93) contrast(1.07);
+}
+#game-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, #02172b55),
+        linear-gradient(118deg, transparent 16%, #fff2aa30 17%, transparent 24%, #ffe89b18 25% 28%, transparent 29%),
+        radial-gradient(ellipse at 32% 0%, #ffdc8030, transparent 55%);
+}
+#ui-layer .popup-box {
+    background: linear-gradient(150deg,#fff9e5,#f5e5c4);
+    border: 4px double #966632;
+    border-radius: 6px;
+    box-shadow: 0 0 0 4px #233b3c, 0 0 0 6px #dbb873, 0 14px 34px #051e29a6;
+}
+#ui-layer button:not(.correct):not(.wrong):not(:disabled) {
+    border-radius: 5px;
+    border-color: #c99d59;
+    box-shadow: inset 0 2px #fff4, inset 0 -3px #10293940;
+}
+#ui-layer .choice-btn:not(.correct):not(.wrong):enabled {
+    color: #fff7dc;
+    background: #18545b;
+}
+#persistent-ui button, #persistent-ui .persistent-btn {
+    background: linear-gradient(#305860,#16333e) !important;
+    border: 2px solid #cca66c !important;
+    border-radius: 5px !important;
+    color: #fff3cf !important;
+}
+
+/* Phaser already offsets the canvas horizontally. */
+#game-container { justify-content: flex-start; }
+@media (min-width: 760px) {
+    #persistent-ui { justify-content: center; }
+}
+
+/* Harbor collection and shop */
+#ui-layer .harbor-portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+#ui-layer .shopkeeper-avatar-emoji {
+    position: absolute;
+    right: 0;
+    top: 0;
+    font-size: 18px;
+}
+#ui-layer :is(.fish-card, .upgrade-item, .shop-npc, .shopkeeper-avatar-card) {
+    border-radius: 5px;
+    border-color: #bc905a;
+    box-shadow: inset 0 0 0 2px #fffae4, 0 3px #43372920;
+}
+#ui-layer .fish-card {
+    background: linear-gradient(#fcf1ce, #f2dbae);
+    border-width: 2px;
+}
+#ui-layer .popup-box img[src*="assets/harbor"] { image-rendering: pixelated; }
+#ui-layer :is(.shop-header, .encyclopedia-header) {
+    border-bottom: 2px solid #b18651;
+    padding-bottom: 6px;
+}
+#ui-layer :is(.shop-header, .encyclopedia-header) h2 { color: #163942; }
+body.modal-open #ui-layer { z-index: 50; }
+#ui-layer #shop-popup { position: relative; }
+#ui-layer .shop-header { padding-right: 62px; }
+#ui-layer .shopkeeper-avatar-card { flex-shrink: 0; width: 72px; height: 76px; }
+#ui-layer .shop-header .shop-gold { font-size: 14px; color: #77521f; }
+#ui-layer .shop-tab-btn { padding-inline: 3px !important; word-break: keep-all; }
+#ui-layer .shop-goal-strip { background: #f4e7cd; border-color: #c8a06a; }
+#ui-layer .shop-npc { background: #ece0c5; }
+#ui-layer .upgrade-item button:enabled { background: #245b54; color: #fff3cb; }
+#ui-layer .enhanced-fish-card .fish-img-container {
+    align-self: center;
+    width: min(100%, 148px);
+    height: 96px;
+    margin-bottom: 0;
+}
+#ui-layer .fish-card h3 { margin-block: 5px; }

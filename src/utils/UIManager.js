@@ -1,3 +1,4 @@
+import { arithmetic } from './FamilyPlay.js';
 // DOM 오버레이를 담당하는 UI 모듈
 // 상점, 퀴즈 팝업 등 Canvas 외부의 HTML 요소를 제어합니다.
 import { FISH_TYPES } from '../models/FishData.js';
@@ -22,12 +23,12 @@ import {
 
 const FISH_BY_ID = Object.fromEntries(FISH_TYPES.map((fish) => [fish.id, fish]));
 const DECOR_PREVIEW_MAP = {
-    aquarium_coral_garden: { src: 'assets/images/decor_coral_garden.png', label: '산호 정원' },
-    aquarium_shell_bed: { src: 'assets/images/decor_shell_bed.png', label: '조개 쉼터' },
-    aquarium_bubble_fountain: { src: 'assets/images/decor_bubble_fountain.png', label: '버블 분수' },
-    aquarium_treasure_castle: { src: 'assets/images/decor_treasure_castle.png', label: '보물 성채' },
-    aquarium_kelp_arch: { src: 'assets/images/decor_kelp_arch.png', label: '해초 아치' },
-    aquarium_moon_rocks: { src: 'assets/images/decor_moon_rocks.png', label: '달빛 바위' }
+    aquarium_coral_garden: { src: 'assets/harbor/decor_coral_garden.png', label: '산호 정원' },
+    aquarium_shell_bed: { src: 'assets/harbor/decor_shell_bed.png', label: '조개 쉼터' },
+    aquarium_bubble_fountain: { src: 'assets/harbor/decor_bubble_fountain.png', label: '버블 분수' },
+    aquarium_treasure_castle: { src: 'assets/harbor/decor_treasure_castle.png', label: '보물 성채' },
+    aquarium_kelp_arch: { src: 'assets/harbor/decor_kelp_arch.png', label: '해초 아치' },
+    aquarium_moon_rocks: { src: 'assets/harbor/decor_moon_rocks.png', label: '달빛 바위' }
 };
 
 const SNACK_PREVIEW_MAP = {
@@ -293,7 +294,7 @@ export default class UIManager {
     }
 
     getFishImageSrc(fish) {
-        return `assets/images/${fish.textureKey || fish.id}.png`;
+        return `assets/harbor/${fish.textureKey || fish.id}.png`;
     }
 
     getFishImageStyle(fish, isDiscovered = true) {
@@ -372,51 +373,11 @@ export default class UIManager {
             this.isQuizActive = true;
             this.container.style.pointerEvents = 'auto';
 
-            const isChapter4 = currentRegion === 4;
-            let n1, n2, operatorSymbol, correctAnswer;
+            const hard = localStorage.getItem('fishing.math') === '2';
+            const { n1, n2, operatorSymbol, correctAnswer } = arithmetic(hard);
 
-            if (isChapter4) {
-                // 챕터 4 하드모드: 곱셈 33%, 덧셈 33%, 뺄셈 33%
-                const opType = Math.random();
-                if (opType < 0.33) {
-                    // 곱셈 (구구단 2~5단)
-                    n1 = Math.floor(Math.random() * 4) + 2;  // 2~5
-                    n2 = Math.floor(Math.random() * 9) + 1;  // 1~9
-                    operatorSymbol = '×';
-                    correctAnswer = n1 * n2;
-                } else if (opType < 0.66) {
-                    // 덧셈 (큰 숫자)
-                    n1 = Math.floor(Math.random() * 21) + 10; // 10~30
-                    n2 = Math.floor(Math.random() * 16) + 5;  // 5~20
-                    operatorSymbol = '+';
-                    correctAnswer = n1 + n2;
-                } else {
-                    // 뺄셈 (큰 숫자)
-                    n1 = Math.floor(Math.random() * 21) + 15; // 15~35
-                    n2 = Math.floor(Math.random() * 11) + 5;  // 5~15
-                    if (n2 > n1) { const tmp = n1; n1 = n2; n2 = tmp; }
-                    operatorSymbol = '−';
-                    correctAnswer = n1 - n2;
-                }
-            } else {
-                // 기존 챕터: 8세 난이도
-                let rnd1 = Math.floor(Math.random() * 10) + 3;
-                let rnd2 = Math.floor(Math.random() * 8) + 1;
-                const isAddition = Math.random() > 0.5;
-                n1 = Math.max(rnd1, rnd2);
-                n2 = Math.min(rnd1, rnd2);
-                if (isAddition) {
-                    operatorSymbol = '+';
-                    correctAnswer = n1 + n2;
-                } else {
-                    operatorSymbol = '−';
-                    correctAnswer = n1 - n2;
-                }
-            }
-
-            // 물고기 아이콘 렌더링 (챕터 4에서는 숨김)
             const renderFishIcons = (count) => {
-                if (isChapter4) return '';
+                if (hard) return '';
                 let html = '';
                 for (let i = 0; i < count; i++) {
                     html += '<span class="quiz-fish-icon">🐟</span>';
@@ -429,7 +390,7 @@ export default class UIManager {
             let wrong2 = correctAnswer - (Math.floor(Math.random() * 3) + 1);
             if (wrong2 < 0) wrong2 = correctAnswer + (Math.floor(Math.random() * 5) + 2);
             let choices;
-            if (isChapter4) {
+            if (hard) {
                 let wrong3 = correctAnswer + (Math.floor(Math.random() * 5) + 4);
                 if (wrong3 === wrong1 || wrong3 === wrong2) wrong3 = correctAnswer + (Math.floor(Math.random() * 8) + 5);
                 choices = [correctAnswer, wrong1, wrong2, wrong3].sort(() => Math.random() - 0.5);
@@ -437,10 +398,10 @@ export default class UIManager {
                 choices = [correctAnswer, wrong1, wrong2].sort(() => Math.random() - 0.5);
             }
 
-            const quizTitle = isChapter4 ? '🏴‍☠️ 보물섬 난이도 UP! 퀴즈! 🏴‍☠️' : '🐟 보너스 퀴즈 타임! 🐟';
-            const quizHint = isChapter4 ? '머리로 계산해보세요!' : '물고기를 세어보세요!';
+            const quizTitle = hard ? '두 자리 도전 +30%' : '🐟 보너스 퀴즈 타임! 🐟';
+            const quizHint = hard ? '머리로 계산해보세요!' : '물고기를 세어보세요!';
 
-            const fishIconArea = isChapter4 ? '' : `
+            const fishIconArea = hard ? '' : `
                     <div class="quiz-icon-area">
                         <div class="quiz-fish-group">
                             ${renderFishIcons(n1)}
@@ -517,45 +478,11 @@ export default class UIManager {
             this.isQuizActive = true;
             this.container.style.pointerEvents = 'auto';
 
-            const isChapter4 = currentRegion === 4;
-            let n1, n2, operatorSymbol, correctAnswer;
-
-            if (isChapter4) {
-                const opType = Math.random();
-                if (opType < 0.33) {
-                    n1 = Math.floor(Math.random() * 4) + 2;
-                    n2 = Math.floor(Math.random() * 9) + 1;
-                    operatorSymbol = '×';
-                    correctAnswer = n1 * n2;
-                } else if (opType < 0.66) {
-                    n1 = Math.floor(Math.random() * 21) + 10;
-                    n2 = Math.floor(Math.random() * 16) + 5;
-                    operatorSymbol = '+';
-                    correctAnswer = n1 + n2;
-                } else {
-                    n1 = Math.floor(Math.random() * 21) + 15;
-                    n2 = Math.floor(Math.random() * 11) + 5;
-                    if (n2 > n1) { const tmp = n1; n1 = n2; n2 = tmp; }
-                    operatorSymbol = '-';
-                    correctAnswer = n1 - n2;
-                }
-            } else {
-                const rnd1 = Math.floor(Math.random() * 10) + 3;
-                const rnd2 = Math.floor(Math.random() * 8) + 1;
-                const isAddition = Math.random() > 0.5;
-                n1 = Math.max(rnd1, rnd2);
-                n2 = Math.min(rnd1, rnd2);
-                if (isAddition) {
-                    operatorSymbol = '+';
-                    correctAnswer = n1 + n2;
-                } else {
-                    operatorSymbol = '-';
-                    correctAnswer = n1 - n2;
-                }
-            }
+            const hard = localStorage.getItem('fishing.math') === '2';
+            const { n1, n2, operatorSymbol, correctAnswer } = arithmetic(hard);
 
             const renderFishIcons = (count) => {
-                if (isChapter4) return '';
+                if (hard) return '';
                 let html = '';
                 for (let i = 0; i < count; i++) {
                     html += '<span class="quiz-fish-icon">🐟</span>';
@@ -565,17 +492,17 @@ export default class UIManager {
 
             const choiceSet = new Set([correctAnswer]);
             while (choiceSet.size < 4) {
-                const offset = Math.floor(Math.random() * (isChapter4 ? 8 : 5)) + 1;
+                const offset = Math.floor(Math.random() * (hard ? 8 : 5)) + 1;
                 const direction = Math.random() > 0.5 ? 1 : -1;
                 const candidate = Math.max(0, correctAnswer + (offset * direction));
                 choiceSet.add(candidate);
             }
             const choices = [...choiceSet].sort(() => Math.random() - 0.5);
 
-            const quizTitle = isChapter4 ? '🏴‍☠️ 보물섬 퀴즈! 🏴‍☠️' : '🐟 보너스 퀴즈 타임! 🐟';
+            const quizTitle = hard ? '두 자리 도전 +30%' : '🐟 보너스 퀴즈 타임! 🐟';
             const quizHint = '틀려도 한 번 더 생각할 수 있어요!';
 
-            const fishIconArea = isChapter4 ? '' : `
+            const fishIconArea = hard ? '' : `
                     <div class="quiz-icon-area">
                         <div class="quiz-fish-group">
                             ${renderFishIcons(n1)}
@@ -657,11 +584,11 @@ export default class UIManager {
                         disableAllButtons();
                         clickedBtn.classList.add('correct');
                         if (usedSecondChance) {
-                            showFeedback('정답! 다시 생각해서 맞췄어요! 보너스 +10%', 'praise-text');
-                            finishQuiz({ correct: true, attempt: 2 });
+                            showFeedback('정답! 다시 생각해서 맞췄어요! 보너스 +' + (hard ? 15 : 10) + '%', 'praise-text');
+                            finishQuiz({ correct: true, attempt: 2, multiplier: hard ? 1.15 : 1.1 });
                         } else {
-                            showFeedback('정답! 보너스 +20% 획득!', 'praise-text');
-                            finishQuiz({ correct: true, attempt: 1 });
+                            showFeedback('정답! 보너스 +' + (hard ? 30 : 20) + '% 획득!', 'praise-text');
+                            finishQuiz({ correct: true, attempt: 1, multiplier: hard ? 1.3 : 1.2 });
                         }
                         return;
                     }
@@ -1242,6 +1169,7 @@ export default class UIManager {
         }
         const shopkeeperPortraitHTML = `
             <div class="npc-avatar npc-avatar-portrait shopkeeper-avatar-card" id="npc-avatar-display" aria-label="상점 할아버지">
+                <img src="assets/harbor/char_shopkeeper.png" alt="" class="harbor-portrait">
                 <div class="shopkeeper-avatar-emoji">${npcAvatar}</div>
                 <span class="npc-avatar-badge">상점 할아버지</span>
             </div>
@@ -1257,7 +1185,7 @@ export default class UIManager {
                     <div class="up-icon">🎁</div>
                     <div class="up-info">
                         <h3 style="color:#FF1493;">세연이를 위한 최고급 장난감</h3>
-                        <p style="color:#FF69B4;">동생에게 사줄 특별한 선물! (엔딩 아이템)</p>
+                        <p style="color:#873c50;">동생에게 사줄 특별한 선물! (엔딩 아이템)</p>
                     </div>
                     <button class="buy-btn ${canBuyEnding ? '' : 'maxed'}" id="ending-item-btn"
                         ${canBuyEnding ? '' : 'disabled'}
@@ -1334,7 +1262,7 @@ export default class UIManager {
                     <div style="display:flex; flex-direction:column; gap:8px; align-items:center;">
                         <button class="buy-bait-btn ${canBuy ? '' : 'maxed'}" data-id="${item.id}" data-cost="${item.cost}"
                             ${canBuy ? '' : 'disabled'}
-                            style="${canBuy ? 'background:#7b4dd8;' : 'background-color:#999; cursor:not-allowed;'}">
+                            style="${canBuy ? 'background:#514264;' : 'background-color:#999; cursor:not-allowed;'}">
                             💰 ${item.cost}
                         </button>
                         <button class="select-bait-btn ${count > 0 ? '' : 'maxed'}" data-id="${item.id}"
@@ -1361,10 +1289,10 @@ export default class UIManager {
                 </div>
                 ${lateGoalHTML}
                 
-                <div class="shop-tabs" style="display:flex; justify-content:space-around; margin-bottom: 10px; border-bottom: 2px solid #ccc; padding-bottom:5px;">
-                    <button id="tab-upgrade" class="shop-tab-btn active" style="flex:1; padding:10px; font-size:16px; font-weight:bold; background:#0055FF; color:white; border:none; border-radius:10px 0 0 0;">👨‍🔧 장비</button>
-                    <button id="tab-bait" class="shop-tab-btn" style="flex:1; padding:10px; font-size:16px; font-weight:bold; background:#ccc; color:#333; border:none;">🎣 특수 미끼</button>
-                    <button id="tab-seyeon" class="shop-tab-btn" style="flex:1; padding:10px; font-size:16px; font-weight:bold; background:#ccc; color:#333; border:none; border-radius:0 10px 0 0;">👧 선물</button>
+                <div class="shop-tabs" style="display:flex; justify-content:space-around; margin-bottom: 10px; border-bottom: 2px solid #e1cca9; padding-bottom:5px;">
+                    <button id="tab-upgrade" class="shop-tab-btn active" style="flex:1; padding:10px; font-size:16px; font-weight:bold; background:#235359; color:white; border:none; border-radius:10px 0 0 0;">👨‍🔧 장비</button>
+                    <button id="tab-bait" class="shop-tab-btn" style="flex:1; padding:10px; font-size:16px; font-weight:bold; background:#e1cca9; color:#333; border:none;">🎣 특수 미끼</button>
+                    <button id="tab-seyeon" class="shop-tab-btn" style="flex:1; padding:10px; font-size:16px; font-weight:bold; background:#e1cca9; color:#333; border:none; border-radius:0 10px 0 0;">👧 선물</button>
                 </div>
 
                 <div class="shop-content" style="overflow-y: auto; max-height: calc(90vh - 170px);">
@@ -1379,7 +1307,7 @@ export default class UIManager {
                                 <div class="up-icon">💪</div>
                                 <div class="up-info">
                                     <h3>Rod Power (Lv.${s.rodPower}/${shopData.rodPower.max})</h3>
-                                    <p>연타 1회당 오르는 게이지 양 증가</p>
+                                    <p>한 번 누를 때 오르는 게이지 양 증가</p>
                                 </div>
                                 ${renderBuyButton('rodPower', s.rodPower)}
                             </div>
@@ -1395,7 +1323,7 @@ export default class UIManager {
                                 <div class="up-icon">⚙️</div>
                                 <div class="up-info">
                                     <h3>Reel Speed (Lv.${s.reelSpeed}/${shopData.reelSpeed.max})</h3>
-                                    <p>게이지 하락 속도 방어 / 줄 텐션 안정화</p>
+                                    <p>꾹 누를 때 릴 감기 속도 증가</p>
                                 </div>
                                 ${renderBuyButton('reelSpeed', s.reelSpeed)}
                             </div>
@@ -1413,7 +1341,7 @@ export default class UIManager {
 
                     <!-- 특수 미끼 탭 -->
                     <div id="content-bait" class="tab-content" style="display:none;">
-                        <div class="shop-npc" style="background:#f0f6ff; border-color:#7b4dd8;">
+                        <div class="shop-npc" style="background:#f0f6ff; border-color:#514264;">
                             ${shopkeeperPortraitHTML}
                             <div class="npc-bubble" id="bait-bubble">"${selectedBaitLabel}. 미끼는 다음 낚시 1번에만 써진단다!"</div>
                         </div>
@@ -1426,7 +1354,7 @@ export default class UIManager {
                     <div id="content-seyeon" class="tab-content" style="display:none;">
                         <div class="shop-npc" style="background:#FFF0F5; border-color:#FFB6C1;">
                             <div class="npc-avatar" id="seyeon-avatar-display">👧</div>
-                            <div class="npc-bubble" style="border-color:#FF69B4; color:#C71585;" id="seyeon-bubble">"오빠 낚시 열심히 해! 까까 사줘!!"</div>
+                            <div class="npc-bubble" style="border-color:#873c50; color:#C71585;" id="seyeon-bubble">"오빠 낚시 열심히 해! 까까 사줘!!"</div>
                         </div>
                         <div class="upgrade-list">
                             ${snackDecorHTML}
@@ -1453,23 +1381,23 @@ export default class UIManager {
         const switchTab = (tabStr, playSound = false) => {
             if (playSound) window.gameManagers.soundManager.playCoin();
             if (tabStr === 'upgrade') {
-                tabUpgrade.style.background = '#0055FF'; tabUpgrade.style.color = 'white';
-                tabBait.style.background = '#ccc'; tabBait.style.color = '#333';
-                tabSeyeon.style.background = '#ccc'; tabSeyeon.style.color = '#333';
+                tabUpgrade.style.background = '#235359'; tabUpgrade.style.color = 'white';
+                tabBait.style.background = '#e1cca9'; tabBait.style.color = '#333';
+                tabSeyeon.style.background = '#e1cca9'; tabSeyeon.style.color = '#333';
                 contentUpgrade.style.display = 'block';
                 contentBait.style.display = 'none';
                 contentSeyeon.style.display = 'none';
             } else if (tabStr === 'bait') {
-                tabUpgrade.style.background = '#ccc'; tabUpgrade.style.color = '#333';
-                tabBait.style.background = '#7b4dd8'; tabBait.style.color = 'white';
-                tabSeyeon.style.background = '#ccc'; tabSeyeon.style.color = '#333';
+                tabUpgrade.style.background = '#e1cca9'; tabUpgrade.style.color = '#333';
+                tabBait.style.background = '#514264'; tabBait.style.color = 'white';
+                tabSeyeon.style.background = '#e1cca9'; tabSeyeon.style.color = '#333';
                 contentUpgrade.style.display = 'none';
                 contentBait.style.display = 'block';
                 contentSeyeon.style.display = 'none';
             } else {
-                tabUpgrade.style.background = '#ccc'; tabUpgrade.style.color = '#333';
-                tabBait.style.background = '#ccc'; tabBait.style.color = '#333';
-                tabSeyeon.style.background = '#FF69B4'; tabSeyeon.style.color = 'white';
+                tabUpgrade.style.background = '#e1cca9'; tabUpgrade.style.color = '#333';
+                tabBait.style.background = '#e1cca9'; tabBait.style.color = '#333';
+                tabSeyeon.style.background = '#873c50'; tabSeyeon.style.color = 'white';
                 contentUpgrade.style.display = 'none';
                 contentBait.style.display = 'none';
                 contentSeyeon.style.display = 'block';

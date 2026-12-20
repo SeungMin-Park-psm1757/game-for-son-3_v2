@@ -277,12 +277,15 @@ class AquariumScene extends Phaser.Scene {
             this.backgroundObjects.push(region);
         });
 
+        const reef = this.add.image(width / 2, height / 2, 'bg_aquarium')
+            .setDisplaySize(width, height).setDepth(0.1).setAlpha(0.67);
+        this.backgroundObjects.push(reef);
         const waveGraphics = this.add.graphics().setDepth(0.15);
         this.backgroundObjects.push(waveGraphics);
-        const waveColors = [0x5f89bd, 0x103f97, 0x1d1d7d];
+        const waveColors = [0x357b89, 0x1b4866, 0x142f53];
         for (let i = 1; i < this.regionYStarts.length; i += 1) {
             const y = this.regionYStarts[i];
-            waveGraphics.fillStyle(waveColors[i - 1], 1);
+            waveGraphics.fillStyle(waveColors[i - 1], 0.28);
             waveGraphics.beginPath();
             waveGraphics.moveTo(0, y);
             for (let x = 0; x <= width; x += 10) {
@@ -393,8 +396,8 @@ class AquariumScene extends Phaser.Scene {
             strokeThickness: 5
         }).setOrigin(0.5).setDepth(30);
 
-        this.statusText = this.add.text(width / 2, 82, '', {
-            fontSize: '16px',
+        this.statusText = this.add.text(width / 2, 114, '', {
+            fontSize: '21px',
             fontFamily: 'Arial',
             color: '#fff3c9',
             stroke: '#000000',
@@ -404,25 +407,25 @@ class AquariumScene extends Phaser.Scene {
             wordWrap: { width: width * 0.8 }
         }).setOrigin(0.5).setDepth(30);
 
-        this.backBtn = this.createButton(24, 118, '⬅ 돌아가기', 0);
+        this.backBtn = this.createButton(10, 174, '⬅ 돌아가기', 0);
         this.backBtn.on('pointerdown', () => {
             this.soundManager.playCoin();
             this.scene.start('IntroScene');
         });
 
-        this.magBtn = this.createButton(width - 24, 118, '🔍 돋보기 켜기', 1);
+        this.magBtn = this.createButton(width - 10, 174, '🔍 돋보기 켜기', 1);
         this.magBtn.on('pointerdown', () => {
             this.soundManager.playCoin();
             this.toggleMagnifier();
         });
 
-        this.shopBtn = this.createButton(width - 24, 168, '🛍 꾸미기 & 간식', 1);
+        this.shopBtn = this.createButton(324, 174, '🛍 꾸미기 & 간식', 0);
         this.shopBtn.on('pointerdown', () => {
             this.soundManager.playCoin();
             this.openAquariumShop();
         });
 
-        this.upgradeBtn = this.createButton(24, 168, '🏗 확장 & 명예', 0);
+        this.upgradeBtn = this.createButton(155, 174, '🏗 확장 & 명예', 0);
         this.upgradeBtn.on('pointerdown', () => {
             this.soundManager.playCoin();
             this.openAquariumUpgradeShop();
@@ -442,17 +445,17 @@ class AquariumScene extends Phaser.Scene {
 
     createButton(x, y, label, originX = 0) {
         const button = this.add.text(x, y, label, {
-            fontSize: '20px',
+            fontSize: '21px',
             fontFamily: 'Arial',
             color: '#ffffff',
             stroke: '#000000',
             strokeThickness: 4,
-            backgroundColor: '#223042',
+            backgroundColor: '#153947',
             padding: { x: 10, y: 6 }
         }).setOrigin(originX, 0).setDepth(30).setInteractive({ useHandCursor: true });
 
         button.on('pointerover', () => button.setBackgroundColor('#49617c'));
-        button.on('pointerout', () => button.setBackgroundColor('#223042'));
+        button.on('pointerout', () => button.setBackgroundColor('#153947'));
         return button;
     }
 

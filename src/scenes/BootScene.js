@@ -6,102 +6,107 @@ export default class BootScene extends Phaser.Scene {
     }
 
     preload() {
+        this.load.image('harbor', 'assets/images/v3-harbor.svg');
         console.log("BootScene: Preloading assets...");
 
         // 이미지 에셋 로드 (지역별 배경)
-        this.load.image('bg_freshwater', 'assets/images/bg_freshwater.png');
-        this.load.image('bg_coast', 'assets/images/bg_coast.png');
-        this.load.image('bg_sea', 'assets/images/bg_sea.png');
-        this.load.image('bg_treasure_island', 'assets/images/bg_treasure_island.png');
-        this.load.image('lure', 'assets/images/lure.png');
+        this.load.image('bg_freshwater', 'assets/harbor/bg_freshwater.png');
+        this.load.image('bg_coast', 'assets/harbor/bg_coast.png');
+        this.load.image('bg_sea', 'assets/harbor/bg_sea.png');
+        this.load.image('bg_treasure_island', 'assets/harbor/bg_treasure_island.png');
+        this.load.image('lure', 'assets/harbor/lure.png');
 
         // 캐릭터 성장 스프라이트 변형 (Rod Power 1~20 레벨 전체 렌더링)
         for (let lv = 1; lv <= 20; lv++) {
-            this.load.image(`char_lv${lv}`, `assets/images/char_lv${lv}.png`);
+            this.load.image(`char_lv${lv}`, `assets/harbor/char_lv${lv}.png`);
         }
 
         // 민물 (Region 1 - 8마리)
-        this.load.image('fish_pirami', 'assets/images/fish_pirami.png');
-        this.load.image('fish_loach', 'assets/images/fish_loach.png');
-        this.load.image('fish_boonguh', 'assets/images/fish_boonguh.png');
-        this.load.image('fish_smelt', 'assets/images/fish_smelt.png');
-        this.load.image('fish_catfish', 'assets/images/fish_catfish.png');
-        this.load.image('fish_ssogari', 'assets/images/fish_ssogari.png');
-        this.load.image('fish_carp', 'assets/images/fish_carp.png');
-        this.load.image('fish_gamulchi', 'assets/images/fish_gamulchi.png');
+        this.load.image('fish_pirami', 'assets/harbor/fish_pirami.png');
+        this.load.image('fish_loach', 'assets/harbor/fish_loach.png');
+        this.load.image('fish_boonguh', 'assets/harbor/fish_boonguh.png');
+        this.load.image('fish_smelt', 'assets/harbor/fish_smelt.png');
+        this.load.image('fish_catfish', 'assets/harbor/fish_catfish.png');
+        this.load.image('fish_ssogari', 'assets/harbor/fish_ssogari.png');
+        this.load.image('fish_carp', 'assets/harbor/fish_carp.png');
+        this.load.image('fish_gamulchi', 'assets/harbor/fish_gamulchi.png');
 
         // 연안 (Region 2 - 10마리)
-        this.load.image('fish_mangdoong', 'assets/images/fish_mangdoong.png');
-        this.load.image('fish_anchovy', 'assets/images/fish_anchovy.png');
-        this.load.image('fish_gizzard_shad', 'assets/images/fish_gizzard_shad.png');
-        this.load.image('fish_urock', 'assets/images/fish_urock.png');
-        this.load.image('fish_webfoot_octopus', 'assets/images/fish_webfoot_octopus.png');
-        this.load.image('fish_flounder', 'assets/images/fish_flounder.png');
-        this.load.image('fish_gwangeo', 'assets/images/fish_gwangeo.png');
-        this.load.image('fish_sea_bass', 'assets/images/fish_sea_bass.png');
-        this.load.image('fish_black_porgy', 'assets/images/fish_black_porgy.png');
-        this.load.image('fish_chamdom', 'assets/images/fish_chamdom.png');
+        this.load.image('fish_mangdoong', 'assets/harbor/fish_mangdoong.png');
+        this.load.image('fish_anchovy', 'assets/harbor/fish_anchovy.png');
+        this.load.image('fish_gizzard_shad', 'assets/harbor/fish_gizzard_shad.png');
+        this.load.image('fish_urock', 'assets/harbor/fish_urock.png');
+        this.load.image('fish_webfoot_octopus', 'assets/harbor/fish_webfoot_octopus.png');
+        this.load.image('fish_flounder', 'assets/harbor/fish_flounder.png');
+        this.load.image('fish_gwangeo', 'assets/harbor/fish_gwangeo.png');
+        this.load.image('fish_sea_bass', 'assets/harbor/fish_sea_bass.png');
+        this.load.image('fish_black_porgy', 'assets/harbor/fish_black_porgy.png');
+        this.load.image('fish_chamdom', 'assets/harbor/fish_chamdom.png');
 
         // 먼 바다 (Region 3 - 15마리)
-        this.load.image('fish_godeungeo', 'assets/images/fish_godeungeo.png');
-        this.load.image('fish_squid', 'assets/images/fish_squid.png');
-        this.load.image('fish_saury', 'assets/images/fish_saury.png');
-        this.load.image('fish_spanish_mackerel', 'assets/images/fish_spanish_mackerel.png');
-        this.load.image('fish_salmon', 'assets/images/fish_salmon.png');
-        this.load.image('fish_pollack', 'assets/images/fish_pollack.png');
-        this.load.image('fish_galchi', 'assets/images/fish_galchi.png');
-        this.load.image('fish_cod', 'assets/images/fish_cod.png');
-        this.load.image('fish_monkfish', 'assets/images/fish_monkfish.png');
-        this.load.image('fish_bangeo', 'assets/images/fish_bangeo.png');
-        this.load.image('fish_tuna', 'assets/images/fish_tuna.png');
-        this.load.image('fish_sunfish', 'assets/images/fish_sunfish.png');
-        this.load.image('fish_striped_jewfish', 'assets/images/fish_striped_jewfish.png');
-        this.load.image('fish_whale_shark', 'assets/images/fish_whale_shark.png');
-        this.load.image('fish_cheongsaechi', 'assets/images/fish_cheongsaechi.png');
+        this.load.image('fish_godeungeo', 'assets/harbor/fish_godeungeo.png');
+        this.load.image('fish_squid', 'assets/harbor/fish_squid.png');
+        this.load.image('fish_saury', 'assets/harbor/fish_saury.png');
+        this.load.image('fish_spanish_mackerel', 'assets/harbor/fish_spanish_mackerel.png');
+        this.load.image('fish_salmon', 'assets/harbor/fish_salmon.png');
+        this.load.image('fish_pollack', 'assets/harbor/fish_pollack.png');
+        this.load.image('fish_galchi', 'assets/harbor/fish_galchi.png');
+        this.load.image('fish_cod', 'assets/harbor/fish_cod.png');
+        this.load.image('fish_monkfish', 'assets/harbor/fish_monkfish.png');
+        this.load.image('fish_bangeo', 'assets/harbor/fish_bangeo.png');
+        this.load.image('fish_tuna', 'assets/harbor/fish_tuna.png');
+        this.load.image('fish_sunfish', 'assets/harbor/fish_sunfish.png');
+        this.load.image('fish_striped_jewfish', 'assets/harbor/fish_striped_jewfish.png');
+        this.load.image('fish_whale_shark', 'assets/harbor/fish_whale_shark.png');
+        this.load.image('fish_cheongsaechi', 'assets/harbor/fish_cheongsaechi.png');
 
         // 스토리 캐릭터 초상화 로드
-        this.load.image('char_dad', 'assets/images/char_dad.png');
-        this.load.image('char_mom', 'assets/images/char_mom.png');
-        this.load.image('char_seyeon', 'assets/images/char_seyeon.png');
-        this.load.image('char_jeongwoo', 'assets/images/char_jeongwoo.png');
-        this.load.image('char_shopkeeper', 'assets/images/char_shopkeeper.png');
-        this.load.image('decor_coral_garden', 'assets/images/decor_coral_garden.png');
-        this.load.image('decor_shell_bed', 'assets/images/decor_shell_bed.png');
-        this.load.image('decor_bubble_fountain', 'assets/images/decor_bubble_fountain.png');
-        this.load.image('decor_treasure_castle', 'assets/images/decor_treasure_castle.png');
-        this.load.image('decor_kelp_arch', 'assets/images/decor_kelp_arch.png');
-        this.load.image('decor_moon_rocks', 'assets/images/decor_moon_rocks.png');
-        this.load.image('platform_dock', 'assets/images/platform_dock.png');
-        this.load.image('platform_pier', 'assets/images/platform_pier.png');
-        this.load.image('platform_boat', 'assets/images/platform_boat.png');
-        this.load.image('platform_sandbar', 'assets/images/platform_sandbar.png');
+        this.load.image('char_dad', 'assets/harbor/char_dad.png');
+        this.load.image('char_mom', 'assets/harbor/char_mom.png');
+        this.load.image('char_seyeon', 'assets/harbor/char_seyeon.png');
+        this.load.image('char_jeongwoo', 'assets/harbor/char_jeongwoo.png');
+        this.load.image('char_shopkeeper', 'assets/harbor/char_shopkeeper.png');
+        this.load.image('decor_coral_garden', 'assets/harbor/decor_coral_garden.png');
+        this.load.image('decor_shell_bed', 'assets/harbor/decor_shell_bed.png');
+        this.load.image('decor_bubble_fountain', 'assets/harbor/decor_bubble_fountain.png');
+        this.load.image('decor_treasure_castle', 'assets/harbor/decor_treasure_castle.png');
+        this.load.image('decor_kelp_arch', 'assets/harbor/decor_kelp_arch.png');
+        this.load.image('decor_moon_rocks', 'assets/harbor/decor_moon_rocks.png');
+        this.load.image('platform_dock', 'assets/harbor/platform_dock.png');
+        this.load.image('platform_pier', 'assets/harbor/platform_pier.png');
+        this.load.image('platform_boat', 'assets/harbor/platform_boat.png');
+        this.load.image('platform_sandbar', 'assets/harbor/platform_sandbar.png');
 
         // 특별 아이템
-        this.load.image('item_shoe', 'assets/images/item_shoe.png');
-        this.load.image('item_trash', 'assets/images/item_trash.png');
-        this.load.image('item_treasure', 'assets/images/item_treasure.png');
+        this.load.image('item_shoe', 'assets/harbor/item_shoe.png');
+        this.load.image('item_trash', 'assets/harbor/item_trash.png');
+        this.load.image('item_treasure', 'assets/harbor/item_treasure.png');
 
         // 보물섬 (Region 4 - 14마리)
-        this.load.image('fish_flying_fish', 'assets/images/fish_flying_fish.png');
-        this.load.image('fish_parrotfish', 'assets/images/fish_parrotfish.png');
-        this.load.image('fish_lionfish', 'assets/images/fish_lionfish.png');
-        this.load.image('fish_moray_eel', 'assets/images/fish_moray_eel.png');
-        this.load.image('fish_barracuda', 'assets/images/fish_barracuda.png');
-        this.load.image('fish_mahi_mahi', 'assets/images/fish_mahi_mahi.png');
-        this.load.image('fish_giant_trevally', 'assets/images/fish_giant_trevally.png');
-        this.load.image('fish_sailfish', 'assets/images/fish_sailfish.png');
-        this.load.image('fish_hammerhead', 'assets/images/fish_hammerhead.png');
-        this.load.image('fish_manta_ray', 'assets/images/fish_manta_ray.png');
-        this.load.image('fish_giant_squid', 'assets/images/fish_giant_squid.png');
-        this.load.image('fish_oarfish', 'assets/images/fish_oarfish.png');
-        this.load.image('fish_coelacanth', 'assets/images/fish_coelacanth.png');
-        this.load.image('fish_golden_fish', 'assets/images/fish_golden_fish.png');
+        this.load.image('fish_flying_fish', 'assets/harbor/fish_flying_fish.png');
+        this.load.image('fish_parrotfish', 'assets/harbor/fish_parrotfish.png');
+        this.load.image('fish_lionfish', 'assets/harbor/fish_lionfish.png');
+        this.load.image('fish_moray_eel', 'assets/harbor/fish_moray_eel.png');
+        this.load.image('fish_barracuda', 'assets/harbor/fish_barracuda.png');
+        this.load.image('fish_mahi_mahi', 'assets/harbor/fish_mahi_mahi.png');
+        this.load.image('fish_giant_trevally', 'assets/harbor/fish_giant_trevally.png');
+        this.load.image('fish_sailfish', 'assets/harbor/fish_sailfish.png');
+        this.load.image('fish_hammerhead', 'assets/harbor/fish_hammerhead.png');
+        this.load.image('fish_manta_ray', 'assets/harbor/fish_manta_ray.png');
+        this.load.image('fish_giant_squid', 'assets/harbor/fish_giant_squid.png');
+        this.load.image('fish_oarfish', 'assets/harbor/fish_oarfish.png');
+        this.load.image('fish_coelacanth', 'assets/harbor/fish_coelacanth.png');
+        this.load.image('fish_golden_fish', 'assets/harbor/fish_golden_fish.png');
 
         // 보물섬 전용 특수 아이템
-        this.load.image('item_treasure_map', 'assets/images/item_treasure_map.png');
-        this.load.image('item_pirates_sword', 'assets/images/item_pirates_sword.png');
-        this.load.image('item_pearl', 'assets/images/item_pearl.png');
-        this.load.image('item_crown', 'assets/images/item_crown.png');
+        this.load.image('item_treasure_map', 'assets/harbor/item_treasure_map.png');
+        this.load.image('item_pirates_sword', 'assets/harbor/item_pirates_sword.png');
+        this.load.image('item_pearl', 'assets/harbor/item_pearl.png');
+        this.load.image('item_crown', 'assets/harbor/item_crown.png');
+
+        for (const key of ['bg_aquarium', 'fish_moon_carp', 'fish_storm_tuna']) {
+            this.load.image(key, `assets/harbor/${key}.png`);
+        }
 
         // 배경음악 로드
         this.load.audio('bgm', 'assets/audio/back.mp3');

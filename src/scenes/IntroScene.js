@@ -46,10 +46,10 @@ export default class IntroScene extends Phaser.Scene {
             this.sound.get('bgm').play();
         }
 
-        // 배경 적용 (타이틀용으로 bg_coast 사용하고 어둡게 처리)
-        this.bg = this.add.image(width / 2, (height / 2) - 48, 'bg_coast');
+        // 배경 적용 (타이틀용으로 harbor 사용하고 어둡게 처리)
+        this.bg = this.add.image(width / 2, height / 2, 'harbor');
         fitBackgroundCover(this.bg, width, height + 96);
-        this.bg.setTint(0x777777); // 인트로 화면은 조금 어둡게
+        this.bg.setTint(0xfffafa); // 인트로 화면은 조금 어둡게
 
         const layout = this.getIntroLayout(width, height);
         const titleText = this.add.text(width / 2, 0, '정우의 낚시 대모험', {
@@ -57,12 +57,12 @@ export default class IntroScene extends Phaser.Scene {
             fontFamily: 'Arial',
             fontStyle: 'bold',
             color: '#FFFFFF',
-            stroke: '#0055FF',
+            stroke: '#193439',
             strokeThickness: 12,
-            shadow: { offsetX: 6, offsetY: 6, color: '#002277', blur: 0, stroke: true, fill: true },
+            shadow: { offsetX: 6, offsetY: 6, color: '#102633', blur: 0, stroke: true, fill: true },
             wordWrap: { width: width * 0.92 }
         }).setOrigin(0.5);
-        const subtitle = this.add.text(width / 2, 0, '낚시할 지역을 선택하세요', {
+        const subtitle = this.add.text(width / 2, 0, '⚙ 계산 설정', {
             fontSize: `${layout.subSize}px`,
             fontFamily: 'Arial',
             color: '#FFFFFF',
@@ -70,6 +70,15 @@ export default class IntroScene extends Phaser.Scene {
             strokeThickness: 4
         }).setOrigin(0.5);
 
+        const refreshMath = () => subtitle.setText(localStorage.getItem('fishing.math') === '2'
+            ? '⚙ 계산 설정   2단계   24 ± 7   +30%  ↔'
+            : '⚙ 계산 설정   1단계   8 ± 3   +20%  ↔');
+        refreshMath();
+        subtitle.setBackgroundColor('#17383e').setColor('#ffe39e').setPadding(14, 8)
+            .setInteractive({ useHandCursor: true }).on('pointerdown', () => {
+                localStorage.setItem('fishing.math', localStorage.getItem('fishing.math') === '2' ? '1' : '2');
+                refreshMath();
+            });
         const titleHeight = titleText.getBounds().height;
         const subtitleHeight = subtitle.getBounds().height;
 
@@ -80,7 +89,7 @@ export default class IntroScene extends Phaser.Scene {
         // 챕터 선택 버튼들 생성 (언락되지 않은 챕터는 비활성화/회색 처리)
         const chapters = [];
         const chapterNames = ['🌊 챕터 1: 민물', '⛱️ 챕터 2: 연안', '🐋 챕터 3: 바다', '🏴‍☠️ 챕터 4: 보물섬'];
-        const chapterColors = [0x4CAF50, 0x2196F3, 0x3F51B5, 0x8B0000];
+        const chapterColors = [0x256453, 0x19566b, 0x343e61, 0x82452c];
 
         // 진행 상태 안내 텍스트
         const noticeFontSize = `${Math.min(28, Math.max(22, 12 / layout.unit))}px`;
@@ -139,7 +148,7 @@ export default class IntroScene extends Phaser.Scene {
             const unlocked = highestChapter >= index + 1;
             const y = cursor + layout.chapterHeight / 2;
             chapters.push(this.createChapterButton(width / 2, y, name, index + 1,
-                unlocked ? chapterColors[index] : 0x555555, unlocked, layout.chapterHeight));
+                unlocked ? chapterColors[index] : 0x354349, unlocked, layout.chapterHeight));
             cursor += layout.chapterHeight + layout.chapterGap;
         });
         cursor = cursor - layout.chapterGap + gap;
@@ -160,7 +169,7 @@ export default class IntroScene extends Phaser.Scene {
                 x: width * 0.28,
                 y: actionStartY,
                 label: '🌟 오늘 미션',
-                color: 0x2aa7a7,
+                color: 0x215352,
                 delay: 0,
                 onClick: () => window.gameManagers.uiManager.openDailyMissionPanel()
             },
@@ -168,7 +177,7 @@ export default class IntroScene extends Phaser.Scene {
                 x: width * 0.72,
                 y: actionStartY,
                 label: '🐟 포획 기록',
-                color: 0xff8c00,
+                color: 0x87522a,
                 delay: 140,
                 onClick: () => window.gameManagers.uiManager.openFishMilestonePopup(this)
             },
@@ -176,7 +185,7 @@ export default class IntroScene extends Phaser.Scene {
                 x: width * 0.28,
                 y: actionStartY + layout.menuHeight + layout.menuGap,
                 label: '🧩 조합 도감',
-                color: 0xff5a7a,
+                color: 0x723e41,
                 delay: 280,
                 onClick: () => window.gameManagers.uiManager.openComboBook()
             },
@@ -184,7 +193,7 @@ export default class IntroScene extends Phaser.Scene {
                 x: width * 0.72,
                 y: actionStartY + layout.menuHeight + layout.menuGap,
                 label: '🐠 내 수족관',
-                color: 0x00bcd4,
+                color: 0x24526a,
                 delay: 420,
                 onClick: () => {
                     window.gameManagers.soundManager.playCoin();
@@ -198,7 +207,7 @@ export default class IntroScene extends Phaser.Scene {
                 x: width * 0.72,
                 y: actionStartY + 2 * (layout.menuHeight + layout.menuGap),
                 label: '🃏 이벤트 도감',
-                color: 0x7b4dd8,
+                color: 0x514264,
                 delay: 700,
                 onClick: () => {
                     window.gameManagers.soundManager.playCoin();
@@ -209,7 +218,7 @@ export default class IntroScene extends Phaser.Scene {
                 x: width * 0.28,
                 y: actionStartY + 2 * (layout.menuHeight + layout.menuGap),
                 label: '💌 칭찬 앨범',
-                color: 0xd26a8c,
+                color: 0x683e50,
                 delay: 560,
                 onClick: () => window.gameManagers.uiManager.openPraiseAlbum()
             }
@@ -271,7 +280,7 @@ export default class IntroScene extends Phaser.Scene {
                 hitArea: new Phaser.Geom.Rectangle(-10, -10, btnWidth + 20, btnHeight + 20),
                 hitAreaCallback: Phaser.Geom.Rectangle.Contains
             })
-            .setStrokeStyle(4, 0xffffff);
+            .setStrokeStyle(4, 0xe2bd78);
 
         // 버튼 텍스트
         const btnText = this.add.text(0, 0, text, {
@@ -297,18 +306,7 @@ export default class IntroScene extends Phaser.Scene {
             // 잠긴 챕터: 상호작용 완전 비활성화
             bg.disableInteractive();
 
-            // 어두운 반투명 오버레이
-            const overlay = this.add.rectangle(0, 0, btnWidth, btnHeight, 0x000000, 0.5);
-            button.add(overlay);
-
-            // 큰 자물쇠 아이콘 (중앙 배치)
-            const lockIcon = this.add.text(0, 0, '🔒', {
-                fontSize: '40px'
-            }).setOrigin(0.5);
-            button.add(lockIcon);
-
-            // 텍스트 흐리게
-            btnText.setAlpha(0.4);
+            btnText.setText('🔒 ' + btnText.text.replace(/^\S+\s+/, '')).setColor('#d2ccbd');
             return button; // 클릭 및 호버 이벤트 추가 안 함
         }
 
@@ -363,7 +361,7 @@ export default class IntroScene extends Phaser.Scene {
 
         const container = this.add.container(x, y);
         const bg = this.add.rectangle(0, 0, buttonWidth, buttonHeight, color)
-            .setStrokeStyle(4, 0xffffff)
+            .setStrokeStyle(4, 0xe2bd78)
             .setInteractive({ useHandCursor: true });
         const text = this.add.text(0, 0, label, {
             fontSize,

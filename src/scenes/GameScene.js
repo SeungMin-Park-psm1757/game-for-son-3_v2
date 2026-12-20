@@ -1,3 +1,4 @@
+import { holdRate } from '../utils/FamilyPlay.js';
 import { fitBackgroundCover } from '../utils/ImagePresentation.js';
 import { getRandomFish, FISH_TYPES } from '../models/FishData.js';
 import { BOSS_STORIES, FIRST_CATCH_STORIES } from '../models/StoryData.js';
@@ -207,7 +208,7 @@ export default class GameScene extends Phaser.Scene {
         // ?고? 寃뚯씠吏諛?(諛곌꼍, 寃뚯씠吏)
         const gaugeWidth = Math.min(400, Math.round(width * 0.88));
         this.gaugeWidth = gaugeWidth;
-        this.uiElements.gaugeBg = this.add.rectangle(width / 2, gaugeY, gaugeWidth, 40, 0x333333).setDepth(10).setVisible(false);
+        this.uiElements.gaugeBg = this.add.rectangle(width / 2, gaugeY, gaugeWidth, 40, 0x112e39).setStrokeStyle(5, 0xe6bf79).setDepth(10).setVisible(false);
         this.uiElements.gaugeBar = this.add.rectangle(width / 2 - gaugeWidth / 2, gaugeY, 0, 40, 0x00FF00).setOrigin(0, 0.5).setDepth(11).setVisible(false);
 
         // --- 以??먯뀡 寃쎄퀬 諛?---
@@ -235,7 +236,7 @@ export default class GameScene extends Phaser.Scene {
         this.character.setData('baseScale', charScale);
 
         this.fishingLine = this.add.graphics();
-        this.fishingLine.setDepth(1);
+        this.fishingLine.setDepth(2.8);
 
         // 李?(Lure) ?ㅽ봽?쇱씠??- 珥덇린 ?④?
         this.lure = this.add.image(0, 0, 'lure').setVisible(false).setDepth(2);
@@ -996,12 +997,12 @@ export default class GameScene extends Phaser.Scene {
 
 
     playAmbientEncounter(lureX, lureY) {
-        if (Math.random() >= 0.12) return;
+        if (Math.random() >= 0.20) return;
         const notices = {
-            1: ['작은 물고기 떼가 찌를 살펴보고 있어!', '잔물결이 번져! 누가 다가올까?'],
-            2: ['조개껍데기가 반짝였어!', '물고기 그림자가 미끼 주변을 지나갔어!'],
-            3: ['먼바다에서 커다란 그림자가 스쳤어!', '물살이 잠시 빨라졌어!'],
-            4: ['보물섬 물속에서 작은 빛이 반짝였어!', '신비한 물결이 찌 주위를 감싸네!']
+            1: ['잠자리가 찌에 살짝 앉았어!', '작은 물고기 떼가 찌를 살펴보고 있어!', '잔물결이 번져! 누가 다가올까?'],
+            2: ['꽃게가 옆걸음으로 경주 중이야!', '조개껍데기가 반짝였어!', '물고기 그림자가 미끼 주변을 지나갔어!'],
+            3: ['돌고래가 배와 나란히 달려!', '먼바다에서 커다란 그림자가 스쳤어!', '물살이 잠시 빨라졌어!'],
+            4: ['병 속에 담긴 지도가 떠내려가!', '보물섬 물속에서 작은 빛이 반짝였어!', '신비한 물결이 찌 주위를 감싸네!']
         };
         const list = notices[this.region] || notices[1];
         this.showFloatingNotice(Phaser.Utils.Array.GetRandom(list), '#d5f5ff', 0.34, '21px');
@@ -1021,7 +1022,7 @@ export default class GameScene extends Phaser.Scene {
             const y = Phaser.Math.Between(Math.round(this.scale.height * 0.4), Math.round(this.scale.height * 0.88));
             const fish = this.add.image(x, y, this.getFishTextureKey(fData));
             this.applyFishVisual(fish, fData, getFishDisplayWidth(fData, 'water'));
-            fish.setTint(0x000000).setAlpha(0.23).setDepth(0);
+            fish.setTint(0xbadfe6).setAlpha(0.72).setDepth(0);
             fish.direction = Math.random() > 0.5 ? 1 : -1;
             fish.motion = makeAmbientMotion(fData);
             fish.motion.baseY = y;
@@ -1260,7 +1261,7 @@ export default class GameScene extends Phaser.Scene {
                     ? '재등장 보스다! 집중!'
                     : (this.bossVariant === 'event' ? `${this.weeklyEvent.weekendBossLabel} 출현!` : '보스 출현! 조심!'));
 
-            this.uiElements.instruction.setText(`${bossLabel}\n더 빠르게 릴을 감아!`);
+            this.uiElements.instruction.setText(`${bossLabel}\n꾹 누르면 잡을 수 있어!`);
 
             this.cameras.main.shake(1500, 0.02);
             this.cameras.main.flash(500, 255, 0, 0);
@@ -1493,12 +1494,10 @@ export default class GameScene extends Phaser.Scene {
             duration: 50
         });
 
-        // ?쇱젙 ?쒓컙 ?댁뿉 ?대┃ ???섎㈃ ?ㅽ뙣 (蹂대Ъ?ъ? 1.2珥덈줈 ?⑥텞)
-        const biteTimeout = this.region === 4 ? 1200 : 1500;
-        this.trackRoundTimer(this.time.delayedCall(biteTimeout, () => {
-            if (this.isCurrentRound(roundId) && this.gameState === 'BITE') {
-                this.failFishing('물고기가 도망가 버렸어...');
-            }
+        // Holding through the bite hooks immediately. A missed cue starts assisted reeling.
+        if (this.input.activePointer.isDown) this.startCatch();
+        else this.trackRoundTimer(this.time.delayedCall(3000, () => {
+            if (this.isCurrentRound(roundId) && this.gameState === 'BITE') this.startCatch();
         }));
     }
 
@@ -1601,7 +1600,7 @@ export default class GameScene extends Phaser.Scene {
             this.generateDrawPath();
 
         } else {
-            this.uiElements.instruction.setText('화면을 마구 눌러 주세요!!');
+            this.uiElements.instruction.setText('꾹 누르거나 천천히 톡톡!');
         }
 
         // 湲곗〈 ?댄럺???뺣━
@@ -1905,7 +1904,7 @@ export default class GameScene extends Phaser.Scene {
     }
 
     handlePointerUp(pointer) {
-        if (this.gameState === 'CATCH') {
+        if (this.gameState === 'CATCH' && this.miniGameType === 'draw' && this.isDrawing) {
 
             this.isDrawing = false;
             this.evaluateDraw();
@@ -1999,7 +1998,7 @@ export default class GameScene extends Phaser.Scene {
 
     mashButton() {
         this.registerCatchTapAssist();
-        const progress = this.getCatchTapGain();
+        const progress = Math.max(this.catchMax / 18, this.getCatchTapGain());
         this.catchGauge += progress;
 
         // --- 以??먯뀡 利앷? ?꾩떆 以묐떒 ---
@@ -2043,8 +2042,8 @@ export default class GameScene extends Phaser.Scene {
         const widthPercent = Phaser.Math.Clamp(this.catchGauge / this.catchMax, 0, 1);
         this.uiElements.gaugeBar.width = gaugeWidth * widthPercent;
 
-        if (widthPercent < 0.5) this.uiElements.gaugeBar.fillColor = 0xFFA500;
-        else this.uiElements.gaugeBar.fillColor = 0x00FF00;
+        if (widthPercent < 0.5) this.uiElements.gaugeBar.fillColor = 0xffc76a;
+        else this.uiElements.gaugeBar.fillColor = 0x63e3bb;
 
         // ?먯뀡 諛??낅뜲?댄듃
         if (this.uiElements.tensionBar && this.uiElements.tensionBar.visible) {
@@ -2354,7 +2353,7 @@ export default class GameScene extends Phaser.Scene {
                 if (quizResult && quizResult.correct) {
                     const quizMissionResult = window.gameManagers.playerModel.progressDailyMission('quiz_correct', 1, { type: quizResult.type });
                     this.showDailyMissionFeedback([quizMissionResult]);
-                    const quizBonusMultiplier = quizResult.attempt === 2 ? 1.1 : 1.2;
+                    const quizBonusMultiplier = quizResult.multiplier ?? (quizResult.attempt === 2 ? 1.1 : 1.2);
                     finalGold = Math.floor(finalGold * quizBonusMultiplier);
                     this.cameras.main.flash(300, 255, 215, 0); // ?⑷툑???뚮옒??蹂대꼫???쇰뱶諛?
 
@@ -2800,7 +2799,7 @@ export default class GameScene extends Phaser.Scene {
                 key: 'event_octopus',
                 name: '대왕 문어 습격',
                 emoji: '🐙',
-                message: '거대한 촉수가 길을 열어 줬어! 다음 포획은 3초 동안 안전해!',
+                message: '거대한 촉수가 길을 열어 줬어! 다음 포획은 3초 동안 자동으로 감겨!',
                 effect: () => {
                     this.treasureIslandBuff = { type: 'gaugeImmunity', remaining: 1, duration: 3000 };
                 }
@@ -2828,7 +2827,7 @@ export default class GameScene extends Phaser.Scene {
                 key: 'event_ghost',
                 name: '유령선 조우',
                 emoji: '👻',
-                message: '으스스한 안개가 감싸 줬어! 다음 포획은 4초 동안 게이지가 줄지 않아!',
+                message: '으스스한 안개가 감싸 줬어! 다음 포획은 4초 동안 자동으로 감겨!',
                 effect: () => {
                     this.treasureIslandBuff = { type: 'gaugeImmunity', remaining: 1, duration: 4000 };
                 }
@@ -2907,7 +2906,7 @@ export default class GameScene extends Phaser.Scene {
                     (fish.direction === -1 && fish.x < -halfWidth)) {
                     const fData = getRandomFish(0, this.region, 1, 0, 1, { avoidSpecialItems: true });
                     this.applyFishVisual(fish, fData, getFishDisplayWidth(fData, 'water'));
-                    fish.setTint(0x000000).setAlpha(0.23);
+                    fish.setTint(0xbadfe6).setAlpha(0.72);
                     fish.motion = makeAmbientMotion(fData);
                     fish.x = fish.direction === 1 ? -fish.displayWidth / 2 : this.scale.width + fish.displayWidth / 2;
                     fish.y = Phaser.Math.Between(Math.round(bounds.minY), Math.round(bounds.maxY));
@@ -2922,15 +2921,8 @@ export default class GameScene extends Phaser.Scene {
             if (this.catchAssist) this.catchAssist.elapsedMs += delta;
             // 蹂댁뒪 ???由щ컠 泥섎━
             if (this.isBossFight) {
-                this.bossTimer += delta;
-                const timeLeft = Math.max(0, this.bossTimeLimit - (this.bossTimer / 1000));
-                this.uiElements.bossTimerText.setText(`보스 남은 시간: ${timeLeft.toFixed(1)}초`);
+                this.uiElements.bossTimerText.setText('보스 도전 · 쉬어도 괜찮아!');
                 this.uiElements.bossTimerText.setVisible(true);
-
-                if (timeLeft <= 0) {
-                    this.failFishing('시간 초과! 보스가 도망가 버렸어...');
-                    return;
-                }
             }
 
             // --- Fever Time ??대㉧ ---
@@ -2944,89 +2936,20 @@ export default class GameScene extends Phaser.Scene {
             // ?쇰쾭 ??꾩씠 ?꾨땺 ?뚮쭔 寃뚯씠吏 ?섎씫
             const hasGaugeImmunity = !!(this.activeCatchBuff && this.activeCatchBuff.type === 'gaugeImmunity' && this.activeCatchBuff.duration > 0);
             if (hasGaugeImmunity) {
+                this.catchGauge += this.catchMax * 0.05 * Math.min(delta, this.activeCatchBuff.duration) / 1000;
                 this.activeCatchBuff.duration -= delta;
                 if (this.activeCatchBuff.duration <= 0) {
                     this.activeCatchBuff = null;
                 }
             }
 
-            if (!this.isFeverTime && !hasGaugeImmunity) {
-                const reelLevel = window.gameManagers.playerModel.stats.reelSpeed;
-
-                // ?깃툒蹂꾨줈 諛⑺빐 ?붿냼(寃뚯씠吏 ?섎씫瑜? 李⑤벑 ?곸슜
-                let baseDrop = 15;
-                if (this.currentFish.grade === 'R') baseDrop = 30;
-                else if (this.currentFish.grade === 'SR') baseDrop = 60;
-                else if (this.currentFish.grade === 'SSR') baseDrop = 100;
-
-                // 蹂대Ъ??Region 4) 寃뚯씠吏 ?섎씫 媛뺥솕
-                if (this.region === 4) {
-                    if (this.currentFish.grade === 'N') baseDrop = 25;
-                    else if (this.currentFish.grade === 'R') baseDrop = 50;
-                    else if (this.currentFish.grade === 'SR') baseDrop = 90;
-                    else if (this.currentFish.grade === 'SSR') baseDrop = 150;
-                }
-
-                // ?ㅽ꺈 Reel Speed???섑빐 珥덈떦 媛먯냼???꾪솕 (?덈꺼??1.5 諛⑹뼱, Lv20 湲곗? 30 諛⑹뼱 = 湲곗〈 Lv10)
-                const catchConfig = this.activeCatchConfig || this.getCatchConfig(this.currentFish);
-                this.activeCatchConfig = catchConfig;
-                const dropRate = Math.max(0.3, catchConfig.drainPerSecond * this.getCatchAssistDrainMultiplier());
-
-                // 0.3珥??ъ쑀 ?쒓컙 (catchGraceTimer) ?곸슜
-                if (this.catchGraceTimer > 0) {
-                    this.catchGraceTimer -= delta;
-                } else {
-                    this.catchGauge -= (dropRate * (delta / 1000));
-                    if (this.catchAssist) {
-                        const gaugeRatio = this.catchMax > 0 ? this.catchGauge / this.catchMax : 1;
-                        if (gaugeRatio < 0.25) this.showCatchHint('빠르게 눌러!');
-                        else if (gaugeRatio < 0.45 && catchConfig.requiredTapsPerSecond >= 5) this.showCatchHint('조금만 더!');
-                    }
-                }
+            // A release pauses progress. Rare fish take longer, even with a slow tap cadence.
+            if (this.miniGameType === 'mash' && this.input.activePointer.isDown) {
+                const reel = window.gameManagers.playerModel.stats.reelSpeed || 1;
+                const rate = holdRate(this.catchMax, reel, this.getCatchTapGain());
+                this.catchGauge += rate * Math.min(delta, 100) / 1000;
             }
 
-            // ?λ젰(Tension) ?먯뿰 媛먯냼 (?고? ???섎㈃ ?쒖꽌???대젮媛?
-            this.lineTension = Math.max(0, this.lineTension - 0.3 * (delta / 1000));
-
-            // --- charge 誘몃땲寃뚯엫: ?꾨Ⅴ怨??덉쑝硫?寃뚯씠吏/?먯뀡 ?곸듅 ---
-            if (this.miniGameType === 'charge' && this.isCharging) {
-                this.chargeTimer += delta;
-                if (this.chargeTimer >= 100) { // 0.1珥덈쭏?ㅽ떛
-                    this.chargeTimer = 0;
-                    const powerLevel = window.gameManagers.playerModel.stats.rodPower;
-                    const reelLevel = window.gameManagers.playerModel.stats.reelSpeed;
-                    const fishDifficulty = this.currentFish.difficulty || 1.0;
-                    // FishData.js??generateFish ?몄텧 (multiplier ?몄옄 異붽?)
-                    const caughtFish = window.gameManagers.fishData.generateFish(
-                        this.region,
-                        window.gameManagers.playerModel.stats.rodLuck,
-                        this.comboCount,
-                        this.castingBonus,
-                        this.castingMultiplier || 1
-                    );    // ?고?(mash)??~30% ?섏? 吏꾪뻾??(珥??⑥쐞 ?섏궛??珥덈떦 ??3諛?鍮좊쫫 -> 諛몃윴??
-                    const progress = this.getCatchTapGain();
-
-                    this.catchGauge += progress;
-
-                    // ?먯뀡 利앷????쒖꽌??(0.1珥덈떦 0.04 -> 珥덈떦 0.4)
-                    this.lineTension = Phaser.Math.Clamp(this.lineTension + 0.04, 0, 1);
-
-                    const safeLimit = this.getTensionSafeLimit();
-                    if (this.lineTension >= 0.95) {
-                        this.cameras.main.shake(300, 0.03);
-                        this.failFishing('줄이 너무 팽팽해! 놓쳐 버렸어...');
-                        return;
-                    } else if (this.lineTension >= safeLimit) {
-                        this.uiElements.tensionWarn.setText('지금 너무 세게 당기고 있어! 줄이 끊어질 것 같아!');
-                        this.uiElements.tensionWarn.setVisible(true);
-                    } else {
-                        this.uiElements.tensionWarn.setText('');
-                    }
-                    this.cameras.main.shake(50, 0.002);
-                }
-            }
-
-            // --- ??대컢 寃뚯엫 諛??대룞 ---
             if (this.miniGameType === 'timing') {
                 const speed = 0.5 * (delta / 1000); // 珥덈떦 0.5 ?대룞
                 this.timingBarX += speed * this.timingBarDir;
@@ -3049,8 +2972,8 @@ export default class GameScene extends Phaser.Scene {
         // --- ?ㅽ뵆?쇱씤 ?싳떙以?洹몃━湲?(罹먮┃??~ 李? ---
         this.fishingLine.clear();
         if (this.lure && this.lure.visible && this.character) {
-            const rodTipX = this.character.x + 20;
-            const rodTipY = this.character.y - 15;
+            const rodTipX = this.character.x + this.character.displayWidth * 0.427;
+            const rodTipY = this.character.y - this.character.displayHeight * 0.323;
             const lureX = this.lure.x;
             const lureY = this.lure.y;
 

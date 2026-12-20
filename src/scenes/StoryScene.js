@@ -22,10 +22,10 @@ export default class StoryScene extends Phaser.Scene {
         // 배경 이미지 (가족이 있는 집 분위기 — 게임 배경을 어둡고 따뜻하게 처리)
         this.bg = this.add.image(width / 2, height / 2, 'bg_freshwater');
         fitBackgroundCover(this.bg, width, height);
-        this.bg.setTint(0x665544); // 따뜻한 갈색 톤으로 어둡게
+        this.bg.setTint(0xe1c6a9); // 따뜻한 갈색 톤으로 어둡게
 
         // 반투명 오버레이 (대화에 집중할 수 있도록)
-        this.add.rectangle(0, 0, width, height, 0x000000, 0.4).setOrigin(0, 0);
+        this.add.rectangle(0, 0, width, height, 0x101d34, 0.25).setOrigin(0, 0);
 
         // 초상화 이미지 객체 (512x512 표준 크기 기반)
         this.portraitImage = this.add.image(width * 0.22, height * 0.48, 'char_jeongwoo');
@@ -38,8 +38,8 @@ export default class StoryScene extends Phaser.Scene {
         const dialogBoxX = width / 2;
         const dialogBoxY = height * 0.8;
 
-        this.dialogBg = this.add.rectangle(dialogBoxX, dialogBoxY, dialogBoxWidth, dialogBoxHeight, 0x000000, 0.8)
-            .setStrokeStyle(4, 0xffffff);
+        this.dialogBg = this.add.rectangle(dialogBoxX, dialogBoxY, dialogBoxWidth, dialogBoxHeight, 0x102c39, 0.96)
+            .setStrokeStyle(4, 0xe2bd78);
 
         // 발화자 이름 표시 (대화상자 왼쪽 위)
         this.speakerText = this.add.text(dialogBoxX - dialogBoxWidth / 2 + 20, dialogBoxY - dialogBoxHeight / 2 - 40, '', {
