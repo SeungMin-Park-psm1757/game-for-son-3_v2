@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getAspectCoverSize, fitBackgroundCover, chooseImageFilter } from '../src/utils/ImagePresentation.js';
+import { getAspectCoverSize, fitBackgroundCover } from '../src/utils/ImagePresentation.js';
 
 test('square source fills portrait frame without nonuniform distortion', () => {
     const result = getAspectCoverSize(640, 640, 720, 1280);
@@ -30,10 +30,14 @@ test('cover fitter modifies only displayed size', () => {
     assert.equal(result.scale, 2);
 });
 
-test('large fish and scenery use linear minification, original small fish remain nearest', () => {
-    assert.equal(chooseImageFilter('bg_freshwater',640,640),'linear');
-    assert.equal(chooseImageFilter('fish_whale_shark',1536,1536),'linear');
-    assert.equal(chooseImageFilter('fish_carp',256,256),'nearest');
-    assert.equal(chooseImageFilter('char_lv1',128,128),'nearest');
-    assert.equal(chooseImageFilter('platform_dock',256,128),'nearest');
+test('painted art covers every catch and uses no legacy paths', async () => {
+    const { artFiles, artUrl } = await import('../src/utils/PaintedArt.js');
+    const { FISH_TYPES } = await import('../src/models/FishData.js');
+    const { existsSync } = await import('node:fs');
+    for (const fish of FISH_TYPES) assert.ok(artFiles[fish.id], fish.id);
+    for (const key of Object.keys(artFiles)) {
+        assert.match(artUrl(key), /^assets\/painted\//);
+        assert.ok(existsSync(new URL('../' + artUrl(key), import.meta.url)), key);
+    }
+    assert.throws(() => artUrl('missing'));
 });

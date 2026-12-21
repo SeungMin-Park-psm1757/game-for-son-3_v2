@@ -16,10 +16,3 @@ export function fitBackgroundCover(image, viewportWidth, viewportHeight) {
     image.setDisplaySize(result.width, result.height);
     return result;
 }
-
-/** Retain nearest-neighbor for small original sprites, smoothly minify large PNGs. */
-export function chooseImageFilter(key, nativeWidth, nativeHeight) {
-    if (key.startsWith('bg_')) return 'linear';
-    if (key.startsWith('fish_') && Math.max(nativeWidth, nativeHeight) >= 512) return 'linear';
-    return 'nearest';
-}

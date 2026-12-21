@@ -553,7 +553,7 @@ body.modal-open #game-container canvas {
     height: 100%;
     display: block;
     object-fit: cover;
-    image-rendering: pixelated;
+    image-rendering: auto;
 }
 
 .shopkeeper-avatar-card {
@@ -1390,7 +1390,7 @@ body.modal-open #game-container canvas {
     max-width: 42px;
     max-height: 32px;
     object-fit: contain;
-    image-rendering: pixelated;
+    image-rendering: auto;
 }
 
 .combo-preview-icon {
@@ -1519,8 +1519,8 @@ body.modal-open #game-container canvas {
     max-height: 90%;
     width: auto;
     height: auto;
-    image-rendering: crisp-edges;
-    image-rendering: pixelated;
+    image-rendering: auto;
+    image-rendering: auto;
     /* 레트로 감성 도트 유지 */
 }
 
@@ -2176,11 +2176,11 @@ body.modal-open #game-container canvas {
 
 /* V3 • sunlit water, dark timber and brass */
 body {
-    background: linear-gradient(#08132aac, #071622ce), url('../assets/images/v3-harbor.svg') center 42% / cover #07161f;
-    image-rendering: pixelated;
+    background: linear-gradient(#08132aac, #071622ce), url('../assets/painted/harbor.png') center 42% / cover #07161f;
+    image-rendering: auto;
 }
 #game-container canvas {
-    image-rendering: pixelated;
+    image-rendering: auto;
     box-shadow: 0 0 0 3px #ac8850, 0 0 65px #030f19;
     filter: saturate(.93) contrast(1.07);
 }
@@ -2226,7 +2226,7 @@ body {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    image-rendering: pixelated;
+    image-rendering: auto;
 }
 #ui-layer .shopkeeper-avatar-emoji {
     position: absolute;
@@ -2243,7 +2243,6 @@ body {
     background: linear-gradient(#fcf1ce, #f2dbae);
     border-width: 2px;
 }
-#ui-layer .popup-box img[src*="assets/harbor"] { image-rendering: pixelated; }
 #ui-layer :is(.shop-header, .encyclopedia-header) {
     border-bottom: 2px solid #b18651;
     padding-bottom: 6px;

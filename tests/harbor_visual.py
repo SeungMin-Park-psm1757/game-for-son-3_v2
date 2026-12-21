@@ -2,9 +2,9 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-out = Path("docs/qa/harbor")
+out = Path("test-output/painted/visual")
 out.mkdir(exist_ok=True, parents=True)
-keys = {file.stem for file in Path("assets/harbor").glob("*.png")}
+keys = {file.stem for file in Path("assets/painted").glob("*.*")}
 errors = []
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="chrome")
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         return keys.filter(k=>!t.exists(k)||!t.get(k).getSourceImage().naturalWidth)
     }""",sorted(keys | {'harbor'}))
     assert not missing, missing
-    print('textures',len(keys)+1)
+    print('textures',len(keys))
     def photo(label):
         page.wait_for_timeout(420)
         page.screenshot(path=out/(label+'.png'))
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     }""")
     page.locator('#book-open-btn').click()
     photo('book')
-    page.locator('img[src$="fish_moray_eel.png"]').first.scroll_into_view_if_needed(timeout=3000)
+    page.locator('img[src$="fish_moray_eel.webp"]').first.scroll_into_view_if_needed(timeout=3000)
     photo('species')
     page.locator('#book-close-btn').click()
     for i in range(1,5):

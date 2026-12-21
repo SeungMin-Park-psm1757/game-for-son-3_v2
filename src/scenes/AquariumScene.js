@@ -1,5 +1,5 @@
 import { fitBackgroundCover } from '../utils/ImagePresentation.js';
-import { fitWaterScene, setMarineSprite } from '../utils/WaterScene.js';
+import { fitWaterScene } from '../utils/WaterScene.js?v=paint1';
 import { FISH_TYPES } from '../models/FishData.js';
 import { getAquariumRegionHeights, getFishSlot, getFishBounds } from '../utils/AquariumLayout.js';
 import { getFishDisplayWidth } from '../utils/FishPresentation.js';
@@ -431,7 +431,7 @@ class AquariumScene extends Phaser.Scene {
     applyFishVisual(sprite, fishData) {
         if (!sprite || !fishData) return;
 
-        setMarineSprite(sprite, this.getFishTextureKey(fishData));
+        sprite.setTexture(this.getFishTextureKey(fishData));
         sprite.clearTint();
 
         if (fishData.id === 'fish_moon_carp') {
@@ -802,10 +802,10 @@ class AquariumScene extends Phaser.Scene {
         this.magLensDiameter = Math.max(120, this.magRadius * 2);
         this.magZoomCanvas = document.createElement('canvas');
         this.magZoomCanvas.style.display = 'block';
-        this.magZoomCanvas.style.imageRendering = 'pixelated';
+        this.magZoomCanvas.style.imageRendering = 'auto';
 
         this.magZoomContext = this.magZoomCanvas.getContext('2d', { alpha: true, desynchronized: true });
-        this.magZoomContext.imageSmoothingEnabled = false;
+        this.magZoomContext.imageSmoothingEnabled = true;
 
         this.magLensEl = document.createElement('div');
         this.magLensEl.className = 'aquarium-magnifier-lens';
@@ -882,7 +882,7 @@ class AquariumScene extends Phaser.Scene {
         this.magLensEl.style.width = `${diameterCss}px`;
         this.magLensEl.style.height = `${diameterCss}px`;
         this.magZoomContext.setTransform(dpr, 0, 0, dpr, 0, 0);
-        this.magZoomContext.imageSmoothingEnabled = false;
+        this.magZoomContext.imageSmoothingEnabled = true;
     }
 
     toggleMagnifier(forceState = null) {
@@ -1088,7 +1088,6 @@ class AquariumScene extends Phaser.Scene {
         const objects = [];
 
         const sprite = this.add.image(x, y, item.assetKey).setOrigin(0.5, 1).setDepth(1.32);
-        setMarineSprite(sprite, item.assetKey);
         sprite.setScale(Math.min(112 / sprite.width, 90 / sprite.height, item.scale));
         const shadow = this.add.ellipse(
             x,

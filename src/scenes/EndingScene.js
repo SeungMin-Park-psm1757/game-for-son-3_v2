@@ -1,3 +1,4 @@
+import { fitBackgroundCover } from '../utils/ImagePresentation.js';
 export default class EndingScene extends Phaser.Scene {
     constructor() {
         super('EndingScene');
@@ -8,7 +9,7 @@ export default class EndingScene extends Phaser.Scene {
         const height = this.scale.height;
 
         // 따뜻한 황금색 배경
-        this.add.image(width / 2, height / 2, 'harbor').setDisplaySize(width, height);
+        fitBackgroundCover(this.add.image(width / 2, height / 2, 'harbor'), width, height);
         this.add.rectangle(width / 2, height / 2, width, height, 0x101d34, 0.38);
         this.cameras.main.fadeIn(1000);
 

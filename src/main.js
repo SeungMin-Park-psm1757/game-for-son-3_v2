@@ -1,17 +1,16 @@
-import BootScene from './scenes/BootScene.js';
+import BootScene from './scenes/BootScene.js?v=paint1';
 import IntroScene from './scenes/IntroScene.js';
-import GameScene from './scenes/GameScene.js';
+import GameScene from './scenes/GameScene.js?v=paint1';
 import StoryScene from './scenes/StoryScene.js';
-import EndingScene from './scenes/EndingScene.js';
-import AquariumScene from './scenes/AquariumScene.js';
+import EndingScene from './scenes/EndingScene.js?v=paint1';
+import AquariumScene from './scenes/AquariumScene.js?v=paint1';
 
 const config = {
     type: Phaser.AUTO,
-    // Enable crisp pixel art rendering (no smoothing)
-    pixelArt: true,
+    pixelArt: false,
     render: {
-        antialias: false,
-        pixelArt: true,
+        antialias: true,
+        pixelArt: false,
         preserveDrawingBuffer: true
     },
     scale: {
@@ -38,7 +37,7 @@ window.addEventListener('error', (e) => {
 
 import PlayerModel from './models/PlayerModel.js';
 import { FISH_TYPES } from './models/FishData.js';
-import UIManager from './utils/UIManager.js';
+import UIManager from './utils/UIManager.js?v=paint1';
 import SoundManager from './utils/SoundManager.js';
 
 // 글로벌 모델 및 매니저 초기화

@@ -1,3 +1,4 @@
+import { artUrl } from './PaintedArt.js';
 import { arithmetic } from './FamilyPlay.js';
 // DOM 오버레이를 담당하는 UI 모듈
 // 상점, 퀴즈 팝업 등 Canvas 외부의 HTML 요소를 제어합니다.
@@ -23,12 +24,12 @@ import {
 
 const FISH_BY_ID = Object.fromEntries(FISH_TYPES.map((fish) => [fish.id, fish]));
 const DECOR_PREVIEW_MAP = {
-    aquarium_coral_garden: { src: 'assets/harbor/decor_coral_garden.png', label: '산호 정원' },
-    aquarium_shell_bed: { src: 'assets/harbor/decor_shell_bed.png', label: '조개 쉼터' },
-    aquarium_bubble_fountain: { src: 'assets/harbor/decor_bubble_fountain.png', label: '버블 분수' },
-    aquarium_treasure_castle: { src: 'assets/harbor/decor_treasure_castle.png', label: '보물 성채' },
-    aquarium_kelp_arch: { src: 'assets/harbor/decor_kelp_arch.png', label: '해초 아치' },
-    aquarium_moon_rocks: { src: 'assets/harbor/decor_moon_rocks.png', label: '달빛 바위' }
+    aquarium_coral_garden: { src: artUrl('decor_coral_garden'), label: '산호 정원' },
+    aquarium_shell_bed: { src: artUrl('decor_shell_bed'), label: '조개 쉼터' },
+    aquarium_bubble_fountain: { src: artUrl('decor_bubble_fountain'), label: '버블 분수' },
+    aquarium_treasure_castle: { src: artUrl('decor_treasure_castle'), label: '보물 성채' },
+    aquarium_kelp_arch: { src: artUrl('decor_kelp_arch'), label: '해초 아치' },
+    aquarium_moon_rocks: { src: artUrl('decor_moon_rocks'), label: '달빛 바위' }
 };
 
 const SNACK_PREVIEW_MAP = {
@@ -294,7 +295,7 @@ export default class UIManager {
     }
 
     getFishImageSrc(fish) {
-        return `assets/harbor/${fish.textureKey || fish.id}.png`;
+        return artUrl(fish.id);
     }
 
     getFishImageStyle(fish, isDiscovered = true) {
@@ -1215,7 +1216,7 @@ export default class UIManager {
         }
         const shopkeeperPortraitHTML = `
             <div class="npc-avatar npc-avatar-portrait shopkeeper-avatar-card" id="npc-avatar-display" aria-label="상점 할아버지">
-                <img src="assets/harbor/char_shopkeeper.png" alt="" class="harbor-portrait">
+                <img src="${artUrl('char_shopkeeper')}" alt="" class="harbor-portrait">
                 <div class="shopkeeper-avatar-emoji">${npcAvatar}</div>
                 <span class="npc-avatar-badge">상점 할아버지</span>
             </div>

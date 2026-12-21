@@ -73,12 +73,12 @@ async function openOnlyScene(page, key, config) {
     await page.screenshot({path:path.join(outputDir,'mobile-intro.png'),fullPage:true});
     const textureFilters=await page.evaluate(()=>{
       const textures=window.gameManagers._phaserGame.textures;
-      return Object.fromEntries(['fish_carp','fish_whale_shark','bg_coast','char_lv1']
-        .map(key=>[key,textures.get(key).source[0].scaleMode]));
+      return ['fish_carp','fish_whale_shark','bg_coast','char_lv1','char_lv6','fish_moray_eel']
+        .every(key => textures.exists(key) && textures.get(key).source[0].scaleMode === Phaser.Textures.FilterMode.LINEAR);
     });
-    assert(textureFilters.fish_carp===textureFilters.fish_whale_shark &&
-      textureFilters.fish_whale_shark!==textureFilters.bg_coast,
-      'Texture interpolation policy missing');
+    assert(textureFilters, 'Painted textures must use linear filtering');
+    assert(await page.evaluate(() => !performance.getEntriesByType('resource')
+      .some(entry => /assets\/(harbor\/|cove-preview\/|images\/v3-harbor)/.test(entry.name))), 'Legacy art request');
     const combos=await page.evaluate(()=>{
       window.gameManagers.uiManager.openComboBook();
       const popup=document.getElementById('combo-book-popup');
