@@ -105,7 +105,11 @@ export default class IntroScene extends Phaser.Scene {
                 wordWrap: { width: width * 0.9 }
             }).setOrigin(0.5));
         } else {
-            notices.push(this.add.text(width / 2, 0, '🎉 모든 챕터 클리어! 상점에서 엔딩 아이템을 확인하세요!', {
+            notices.push(this.add.text(width / 2, 0, '모든 챕터 클리어! ' + (pm.maldives.stage === 'ticket'
+                ? '상점 → 선물 → 몰디브 출발'
+                : pm.maldives.stage === 'seen'
+                    ? '상점 → 선물에서 몰디브 티켓 사기'
+                    : '상점 → 선물에서 보물 건네기'), {
                 fontSize: noticeFontSize, fontFamily: 'Arial', color: '#FFD700',
                 stroke: '#000', strokeThickness: 3, align: 'center',
                 wordWrap: { width: width * 0.9 }

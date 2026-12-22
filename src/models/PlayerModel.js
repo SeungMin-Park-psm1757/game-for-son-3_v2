@@ -1,4 +1,4 @@
-import { saveGameData, loadGameData } from '../utils/Storage.js';
+import { saveGameData, loadGameData } from '../utils/Storage.js?v=voyage1';
 import {
     COMBO_BOOK_ENTRIES,
     getComboEntryById,
@@ -22,6 +22,25 @@ import {
     isMissionComplete
 } from '../data/DailyMissionData.js';
 import { PRAISE_ALBUM_BY_ID } from '../data/PraiseAlbumData.js';
+
+export const GIFT_COST = 30000;
+export const TRAVEL_REWARD = 1000;
+export const TICKET_COST = 800;
+
+function loadVoyage(data) {
+    const state = data?.maldives;
+    const chapter = data?.currentChapter;
+    if ((chapter === 4 || chapter === 5) && data.highestChapter === chapter) {
+        // Old saves recorded chapter 5 before the dialogue, or only a debit in chapter 4.
+        if (state === undefined) return { version: 1, stage: chapter === 5 ? 'gift' : 'legacy' };
+        if (state?.version === 1 && (
+            (chapter === 4 && ['locked', 'legacy'].includes(state.stage)) ||
+            (chapter === 5 && ['gift', 'seen', 'ticket'].includes(state.stage))
+        )) return state;
+        if (chapter === 5) return { version: 1, stage: 'gift' };
+    }
+    return { version: 1, stage: 'locked' };
+}
 
 const SAVE_KEY = 'fishingGameData';
 const TUTORIAL_BOOST_DURATION_MS = 5 * 60 * 1000;
@@ -117,6 +136,7 @@ export default class PlayerModel {
             this.praiseAlbum = null;
         }
 
+        this.maldives = loadVoyage(savedData);
         this.listeners = [];
         this.comboCount = 0;
         this.chapterGoals = {
@@ -130,7 +150,7 @@ export default class PlayerModel {
         const praiseStateChanged = this.normalizePraiseAlbum();
         const dailyMissionStateChanged = this.ensureDailyMissions();
         const goalStateChanged = this.ensureActiveComboGoals();
-        const needsMigrationSave = !savedData ||
+        const needsMigrationSave = !savedData || savedData.maldives !== this.maldives ||
             savedData.firstPlayStartedAt === undefined ||
             savedData.tutorialBoostEndsAt === undefined ||
             savedData.comboBook === undefined ||
@@ -164,7 +184,8 @@ export default class PlayerModel {
     }
 
     persist() {
-        saveGameData(SAVE_KEY, {
+        return saveGameData(SAVE_KEY, {
+            maldives: this.maldives,
             gold: this.gold,
             stats: this.stats,
             fishCollection: this.fishCollection,
@@ -389,12 +410,47 @@ export default class PlayerModel {
 
     advanceChapter() {
         if (this.currentChapter <= 4) {
+            if (this.currentChapter === 4) this.maldives.stage = 'gift';
             this.currentChapter += 1;
             if (this.currentChapter > this.highestChapter) {
                 this.highestChapter = this.currentChapter;
             }
             this.notify();
         }
+    }
+
+    // Save the chapter, payment and entitlement together before updating the HUD.
+    transitionVoyage(action) {
+        const { stage } = this.maldives;
+        const gift = this.currentChapter === 4 && this.highestChapter === 4;
+        let next, delta;
+        if (action === 'buyGift' && gift && ['locked', 'legacy'].includes(stage)) {
+            next = 'gift';
+            delta = -GIFT_COST;
+        } else if (action === 'restoreGift' && gift && stage === 'legacy') {
+            next = 'gift';
+            delta = 0;
+        } else if (action === 'finish' && stage === 'gift' && this.currentChapter === 5) {
+            next = 'seen';
+            delta = TRAVEL_REWARD;
+        } else if (action === 'buyTicket' && stage === 'seen' && this.currentChapter === 5) {
+            next = 'ticket';
+            delta = -TICKET_COST;
+        } else {
+            return false;
+        }
+        if (!Number.isSafeInteger(this.gold) || this.gold + delta < 0) return false;
+        const previous = { gold: this.gold, currentChapter: this.currentChapter,
+            highestChapter: this.highestChapter, maldives: this.maldives };
+        this.currentChapter = this.highestChapter = 5;
+        this.maldives = { ...this.maldives, stage: next };
+        this.gold += delta;
+        if (!this.persist()) {
+            Object.assign(this, previous);
+            return false;
+        }
+        this.listeners.forEach((callback) => callback(this));
+        return true;
     }
 
     addGold(amount) {

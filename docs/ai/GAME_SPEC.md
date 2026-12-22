@@ -110,3 +110,7 @@
 | platform_dock | assets/painted/platform_dock.webp |
 | platform_pier | assets/painted/platform_pier.webp |
 | platform_sandbar | assets/painted/platform_sandbar.webp |
+
+## 본편 이후의 몰디브 여행
+
+[네 장의 사진 설계와 대사](MALDIVES.md)는 `23e6263` 이후의 확장 기준이다. 본편 엔딩을 끝까지 본 뒤 첫 축하금 1,000G와 800G짜리 영구 왕복 티켓을 연결한다. 기존 세이브와 네 장은 유지한다. 구형 기록의 판정, 정식 어종·식생과 단계별 구현 여부는 연결 문서를 따른다.

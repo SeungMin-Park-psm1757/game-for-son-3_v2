@@ -1,3 +1,4 @@
+import { GIFT_COST, TICKET_COST } from '../models/PlayerModel.js?v=voyage1';
 import { artUrl } from './PaintedArt.js';
 import { arithmetic } from './FamilyPlay.js';
 // DOM 오버레이를 담당하는 UI 모듈
@@ -208,7 +209,7 @@ export default class UIManager {
     }
 
     syncPersistentUIHeight() {
-        if (!this.persistentContainer) return;
+        if (!this.persistentContainer || this.persistentContainer.hidden) return;
 
         const rect = this.persistentContainer.getBoundingClientRect();
         const safeHeight = Math.max(0, Math.ceil(rect.bottom));
@@ -1202,8 +1203,6 @@ export default class UIManager {
         ];
         const randomQuote = this.pickRandom(npcQuotes);
 
-        // 세연이를 위한 최고급 장난감 (30,000골드 이상 해금)
-        const ENDING_ITEM_COST = 30000;
         // 낚싯대(Rod Power) 레벨에 따른 NPC 아바타 변화 로직
         const rodLevel = s.rodPower;
         let npcAvatar = '👴'; // Lv 1~4
@@ -1222,25 +1221,33 @@ export default class UIManager {
             </div>
         `;
 
-        const canBuyEnding = this.playerModel.gold >= ENDING_ITEM_COST;
-        const showEndingItem = this.playerModel.highestChapter >= 4;
-
+        const { stage } = this.playerModel.maldives;
+        const travelRow = (title, description, button = '') => `
+            <div class="upgrade-item voyage-item">
+                <div class="up-info"><h3>${title}</h3><p>${description}</p></div>
+                ${button}
+            </div>`;
+        const buyButton = (id, label, cost = 0) => `
+            <button class="buy-btn" id="${id}" ${this.playerModel.gold >= cost ? '' : 'disabled'}>
+                ${label}${this.playerModel.gold >= cost ? '' : ' (부족)'}
+            </button>`;
         let endingItemHTML = '';
-        if (showEndingItem) {
-            endingItemHTML = `
-                <div class="upgrade-item" style="border-color: #FFD700; background: linear-gradient(135deg, #FFFACD, #FFF8DC);">
-                    <div class="up-icon">🎁</div>
-                    <div class="up-info">
-                        <h3 style="color:#FF1493;">세연이를 위한 최고급 장난감</h3>
-                        <p style="color:#873c50;">동생에게 사줄 특별한 선물! (엔딩 아이템)</p>
-                    </div>
-                    <button class="buy-btn ${canBuyEnding ? '' : 'maxed'}" id="ending-item-btn"
-                        ${canBuyEnding ? '' : 'disabled'}
-                        style="${canBuyEnding ? 'background: #FF1493; box-shadow: 0 5px 0 #C71585;' : 'background-color: #999; cursor: not-allowed;'}">
-                        ${canBuyEnding ? '💰 ' + ENDING_ITEM_COST : '💰 ' + ENDING_ITEM_COST + ' (부족)'}
-                    </button>
-                </div>
-            `;
+        if (stage === 'ticket') {
+            endingItemHTML = travelRow('몰디브 왕복 티켓 보유', '이제부터 왕복은 무료야!', buyButton('depart', '몰디브로 출발'));
+        } else if (stage === 'seen') {
+            endingItemHTML = travelRow('몰디브 왕복 티켓', `한 번 사면 계속 타요. 여행비 ${TICKET_COST}G를 남겨 두세요.`,
+                buyButton('voyage-ticket', `${TICKET_COST}G 구매`, TICKET_COST));
+        } else if (stage === 'gift') {
+            endingItemHTML = travelRow('세연이에게 보물 건네기', '선물 장면부터 이어 봐요.',
+                buyButton('ending-item-btn', '무료로 보기'));
+        } else if (this.playerModel.currentChapter === 4 && this.playerModel.highestChapter === 4) {
+            endingItemHTML = travelRow('세연이를 위한 최고급 장난감', '보물섬 목표를 달성해도 선물할 수 있어요.',
+                buyButton('ending-item-btn', `${GIFT_COST}G`, GIFT_COST));
+            if (stage === 'legacy') {
+                endingItemHTML += travelRow('이전 기록 복원', '보호자와 함께 예전에 준 선물만 복원해요.',
+                    `<details><summary>예전에 선물했어요</summary>
+                        ${buyButton('restore-gift', '선물 장면 다시 보기')}</details>`);
+            }
         }
 
         // --- 신규 아이템: 타겟 렌즈 (focusRing) ---
@@ -1404,8 +1411,9 @@ export default class UIManager {
                             <div class="npc-bubble" style="border-color:#873c50; color:#C71585;" id="seyeon-bubble">"오빠 낚시 열심히 해! 까까 사줘!!"</div>
                         </div>
                         <div class="upgrade-list">
-                            ${snackDecorHTML}
                             ${endingItemHTML}
+                            <p id="voyage-error" role="alert" hidden></p>
+                            ${snackDecorHTML}
                         </div>
                     </div>
                 </div>
@@ -1766,27 +1774,35 @@ export default class UIManager {
             }
         });
 
-        // 엔딩 아이템 구매 버튼
+        const transition = (action) => {
+            if (this.playerModel.transitionVoyage(action)) return true;
+            const error = this.container.querySelector('#voyage-error');
+            error.hidden = false;
+            error.textContent = '저장하지 못했어. 다시 해 볼까?';
+            return false;
+        };
+        const travel = (sceneKey) => {
+            this.closePopup();
+            const manager = window.gameManagers._phaserGame.scene;
+            for (const scene of manager.getScenes(true)) manager.stop(scene.scene.key);
+            manager.start(sceneKey);
+        };
+        const depart = document.getElementById('depart');
+        if (depart) depart.onclick = () => travel('MaldivesScene');
+        const showGift = action => {
+            if (!action || transition(action)) travel('EndingScene');
+        };
         const endingBtn = document.getElementById('ending-item-btn');
-        if (endingBtn && canBuyEnding) {
-            endingBtn.onclick = () => {
-                this.playerModel.gold -= ENDING_ITEM_COST;
-                this.playerModel.notify();
-                window.gameManagers.soundManager.playSuccess();
-
-                this.closePopup();
-
-                // Phaser 씬 매니저를 통해 EndingScene으로 전환
-                const phaserGame = window.gameManagers._phaserGame;
-                if (phaserGame) {
-                    const sceneManager = phaserGame.scene;
-                    if (sceneManager.isActive('GameScene')) {
-                        sceneManager.stop('GameScene');
-                    }
-                    sceneManager.start('EndingScene');
-                }
-            };
-        }
+        if (endingBtn) endingBtn.onclick = () => showGift(stage === 'gift' ? null : 'buyGift');
+        const restore = document.getElementById('restore-gift');
+        if (restore) restore.onclick = () => showGift('restoreGift');
+        const ticket = document.getElementById('voyage-ticket');
+        if (ticket) ticket.onclick = () => {
+            if (!transition('buyTicket')) return;
+            window.gameManagers.soundManager.playSuccess();
+            this.closePopup();
+            this.openShop('seyeon');
+        };
     }
 
     openEncyclopedia() {

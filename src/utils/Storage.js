@@ -2,8 +2,10 @@
 export const saveGameData = (key, data) => {
     try {
         localStorage.setItem(key, JSON.stringify(data));
+        return true;
     } catch (e) {
         console.warn("Storage save failed", e);
+        return false;
     }
 };
 

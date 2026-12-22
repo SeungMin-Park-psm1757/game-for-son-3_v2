@@ -27,6 +27,8 @@ body {
 
 /* 게임 캔버스 컨테이너 */
 #game-container {
+    /* Let the flex item shrink before Phaser measures the new viewport. */
+    min-width: 0;
     position: relative;
     width: 100%;
     height: calc(100% - var(--persistent-ui-height));
@@ -2333,3 +2335,81 @@ body.modal-open #ui-layer { z-index: 50; }
 #math-settings strong { display:block; margin: 7px 0; color:#166557; font-size: 19px; }
 #math-settings p { text-align:center; margin: 10px auto 16px; font-size:13px; }
 #math-settings .resume { width:100%; background:#164d52; color:#fff2cc; min-height:48px; }
+
+/* Ending dialogue must also cover the phone's fixed grid. */
+#persistent-ui[hidden] { display: none !important; }
+#ui-layer .voyage-item { flex-wrap: wrap; gap: 6px; padding: 10px; }
+#ui-layer .voyage-item .up-info { min-width: 150px; padding: 0; word-break: keep-all; }
+#ui-layer .voyage-item p { font-size: 16px; color: #453726; }
+#ui-layer .voyage-item summary,
+#ui-layer .voyage-item button { min-height: 44px; font-size: 16px; cursor: pointer; }
+#ui-layer .voyage-item summary { line-height: 44px; color: #235359; }
+#ui-layer .voyage-item button:disabled { background: #756c60; box-shadow: none; cursor: default; }
+
+#voyage {
+    position: fixed; inset: 0; z-index: 30; background: #0a2634;
+    color: #fff6da; text-align: center; font: 17px/1.45 system-ui;
+    word-break: keep-all; user-select: none;
+}
+#voyage button {
+    font: bold 16px/1.35 system-ui; color: #fff5d3; background: #10464e;
+    border: 1px solid #efcc88; border-radius: 12px; padding: 9px 12px;
+    min-height: 46px; min-width: 54px; cursor: pointer; touch-action: manipulation;
+    box-shadow: 0 3px 5px #00162255;
+}
+#voyage button:disabled { opacity: .62; background: #243b44; }
+#voyage button:active { background: #955328; }
+.mv-stage { position: relative; isolation: isolate; max-width: min(100%, 59dvh); height: 100%; margin: auto; overflow: hidden; }
+.mv-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 23%; z-index: -1; }
+.mv-bg.pier { object-position: 4% center; }
+.mv-stage header, .mv-controls div { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.mv-stage header { padding: max(8px,env(safe-area-inset-top)) 9px 8px; background: #082535cc; }
+.mv-panel, .mv-controls, #voyage .mv-talk {
+    box-sizing: border-box; display: grid; gap: 9px; position: absolute; bottom: max(14px,env(safe-area-inset-bottom));
+    width: 94%; left: 3%; border: 2px solid #f7cf88; background: #0a2939ed;
+    padding: 14px; border-radius: 17px; max-height: 78%; overflow-y: auto;
+}
+#voyage .mv-talk { display: block; text-align: left; font-size: 18px; font-weight: 500; line-height: 1.5; }
+.mv-face { width: 64px; height: 64px; float: left; border-radius: 50%; margin: 3px 12px 6px 0; }
+.mv-talk strong, #voyage small { display: block; color: #ffd183; }
+.mv-talk small { clear: both; text-align: right; }
+.mv-controls { padding: 9px; }
+.mv-controls button { flex: 1; }
+#voyage [data-action=rod] { touch-action: none; }
+.mv-controls progress { width: 100%; accent-color: gold; }
+.mv-panel p,.mv-controls p,.mv-panel h2 { margin: 0; }
+.mv-fish { position: absolute; top: var(--swim-y, 51%); left: 50%; width: 26%; height: 12%; object-fit: contain;
+    transform: translate(-50%,-50%); filter: drop-shadow(0 5px 5px #00203499); }
+.mv-big { width: 62%; height: 24%; top: 45%; }
+@media (prefers-reduced-motion: no-preference) {
+    .mv-fish:not(.mv-big) { animation: drift 4s ease-in-out infinite alternate; }
+    @keyframes drift { from { left: 66%; } to { left: 40%; top: calc(var(--swim-y, 51%) + 2%); } }
+}
+.mv-album { top: 13%; max-height: none; align-content: start; touch-action: pan-y; }
+.mv-album article { display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px 0; border-bottom: 1px solid #daac6877; }
+.mv-album img { width: 26%; max-height: 74px; object-fit: contain; }
+.mv-memory { margin: 13vh 10px 24px; background: #fff2ca; color: #173948; padding: 9px; transform: rotate(-2deg); }
+.mv-memory > img { width: 100%; }
+.mv-memory div img { width: 22%; height: 50px; object-fit: contain; }
+
+
+.mv-view { position: absolute; inset: 60px 0 108px; z-index: -1; overflow: hidden; }
+.mv-view.pier { inset: 0; }
+.mv-stage { background: #072e40; }
+.mv-stage:has(progress) .mv-view { bottom: 134px; }
+.mv-bg:not(.pier) { object-position: center top; }
+/* Keep the swimming lane between each painted waterline and the plant beds. */
+.mv-stage:has(.mv-bg.M) { --swim-y: 59%; }
+.mv-stage:has(.mv-bg.L) { --swim-y: 34%; }
+.mv-stage:has(.mv-bg.R) { --swim-y: 43%; }
+.mv-stage:has(.mv-bg.O) { --swim-y: 58%; }
+.mv-stage:has(.mv-bg.M, .mv-bg.O) .mv-big { top: 58%; height: 17%; }
+.mv-stage:has(.mv-bg.L) .mv-big { top: 35%; height: 20%; }
+.mv-controls { bottom: max(4px,env(safe-area-inset-bottom)); }
+.mv-stage:has(.mv-controls) {
+    height: min(100%, calc(146vw + 168px));
+    top: 50%; transform: translateY(-50%);
+}
+.mv-stage:has(.mv-controls) .mv-view { pointer-events: none; }
+#voyage:has(.mv-controls) { background: #071f30; }
+#voyage[inert] { z-index: 5; }

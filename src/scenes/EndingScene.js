@@ -1,3 +1,4 @@
+import { TRAVEL_REWARD } from '../models/PlayerModel.js?v=voyage1';
 import { fitBackgroundCover } from '../utils/ImagePresentation.js';
 export default class EndingScene extends Phaser.Scene {
     constructor() {
@@ -7,6 +8,14 @@ export default class EndingScene extends Phaser.Scene {
     create() {
         const width = this.scale.width;
         const height = this.scale.height;
+
+        const { uiManager } = window.gameManagers;
+        uiManager.persistentContainer.hidden = true;
+        this.events.once('shutdown', () => {
+            uiManager.persistentContainer.hidden = false;
+            uiManager.renderPersistentUI();
+        });
+        this.creditsShown = false;
 
         // 따뜻한 황금색 배경
         fitBackgroundCover(this.add.image(width / 2, height / 2, 'harbor'), width, height);
@@ -41,9 +50,9 @@ export default class EndingScene extends Phaser.Scene {
 
         // 엔딩 스토리 대화문
         const storyLines = [
-            { speaker: '정우', portrait: 'char_jeongwoo', text: '세연아!! 오빠가 보물섬에서 황금 물고기를 잡았어!!' },
-            { speaker: '정우', portrait: 'char_jeongwoo', text: '이거 봐! 보물섬에서 번 돈으로 최고급 장난감 샀어!' },
-            { speaker: '세연', portrait: 'char_seyeon', text: '와아아아!! 오빠 최고!!! 오빠가 세상에서 제일 좋아!!!! 💖💖💖' },
+            { speaker: '정우', portrait: 'char_jeongwoo', text: '세연아, 보물섬에서 마지막 보물을 가져왔어.' },
+            { speaker: '정우', portrait: 'char_jeongwoo', text: '뚜껑을 열어 봐. 이 안에 든 장난감은 네 거야!' },
+            { speaker: '세연', portrait: 'char_seyeon', text: '우와! 오빠, 이번엔 내가 오빠한테 보물을 찾아 줄게!' },
             { speaker: '엄마', portrait: 'char_mom', text: '우리 정우... 보물섬까지 가서 이렇게까지... 엄마가 너무 자랑스럽다 ㅠㅠ' },
             { speaker: '아빠', portrait: 'char_dad', text: '(전화) 정우야! 보물섬의 전설을 이뤘다며?! 최고의 오빠구나! 사랑한다 아들!' },
             { speaker: '정우', portrait: 'char_jeongwoo', text: '히히... 당연하지! 나는 세연이의 최고의 오빠이자, 전설의 낚시꾼이니까!! 😎🐟✨' }
@@ -53,7 +62,7 @@ export default class EndingScene extends Phaser.Scene {
         this.storyLines = storyLines;
 
         // 대화 배경 박스
-        this.dialogBg = this.add.rectangle(width / 2, height * 0.75, width * 0.9, 252, 0x102c39, 0.96).setStrokeStyle(4, 0xe2bd78)
+        this.dialogBg = this.add.rectangle(width / 2, height * 0.75, width * 0.9, 366, 0x102c39, 0.96).setStrokeStyle(4, 0xe2bd78)
             .setDepth(10);
 
         // 초상화 (시각적 크기 약 200px 타겟)
@@ -64,20 +73,20 @@ export default class EndingScene extends Phaser.Scene {
         this.portrait.setData('baseScale', basePortraitScale);
 
         // 이름표
-        this.speakerText = this.add.text(240, height * 0.75 - 105, '', {
+        this.speakerText = this.add.text(240, height * 0.75 - 162, '', {
             fontSize: '28px', fontFamily: 'Arial', color: '#FFD700',
             fontStyle: 'bold', stroke: '#000', strokeThickness: 2
         }).setDepth(11);
 
         // 본문 텍스트
-        this.dialogText = this.add.text(240, height * 0.75 - 62, '', {
-            fontSize: '24px', fontFamily: 'Arial', color: '#FFFFFF',
+        this.dialogText = this.add.text(240, height * 0.75 - 116, '', {
+            fontSize: '32px', fontFamily: 'Arial', color: '#FFFFFF',
             wordWrap: { width: width * 0.59 }, lineSpacing: 8
         }).setDepth(11);
 
         // 계속 안내
-        this.continueHint = this.add.text(width / 2, height * 0.75 + 102, '[ 화면을 탭(클릭)하세요 ]', {
-            fontSize: '18px', fontFamily: 'Arial', color: '#AAAAAA'
+        this.continueHint = this.add.text(width / 2, height * 0.75 + 147, '화면을 눌러요', {
+            fontSize: '26px', fontFamily: 'Arial', color: '#ffedb7'
         }).setOrigin(0.5).setDepth(11);
 
         this.tweens.add({
@@ -102,6 +111,7 @@ export default class EndingScene extends Phaser.Scene {
 
         // 클릭으로 다음 대사 진행
         this.input.on('pointerdown', () => {
+            if (this.creditsShown) return;
             this.currentLineIndex++;
             if (this.currentLineIndex < this.storyLines.length) {
                 this.showLine(this.currentLineIndex);
@@ -127,6 +137,14 @@ export default class EndingScene extends Phaser.Scene {
     }
 
     showCredits() {
+        if (this.creditsShown) return;
+        const model = window.gameManagers.playerModel;
+        const earned = model.maldives.stage === 'gift';
+        if (earned && !model.transitionVoyage('finish')) {
+            this.dialogText.setText('저장하지 못했어. 다시 해 볼까?');
+            return;
+        }
+        this.creditsShown = true;
         this.dialogBg.setVisible(false);
         this.portrait.setVisible(false);
         this.speakerText.setVisible(false);
@@ -136,15 +154,18 @@ export default class EndingScene extends Phaser.Scene {
         const width = this.scale.width;
         const height = this.scale.height;
 
-        this.add.text(width / 2, height * 0.5, '감사합니다! 정우가 훌륭한 오빠가 되었습니다!\n\n🐟 물고기도, 가족도, 모두 행복합니다 🐟', {
-            fontSize: '28px', fontFamily: 'Arial', color: '#ffedb7',
+        this.add.text(width / 2, height * 0.5, earned
+            ? `여행 축하금 +${TRAVEL_REWARD}G!\n\n상점 → 선물에서\n몰디브 티켓을 살 수 있어!`
+            : '감사합니다! 정우가 훌륭한 오빠가 되었습니다!\n\n🐟 물고기도, 가족도, 모두 행복합니다 🐟', {
+            fontSize: earned ? '34px' : '28px', fontFamily: 'Arial', color: '#ffedb7',
+            stroke: '#102c39', strokeThickness: 6,
             align: 'center', lineSpacing: 10
         }).setOrigin(0.5).setDepth(20);
 
         // 처음으로 돌아가기 버튼
         const restartBtn = this.add.text(width / 2, height * 0.75, '[ 처음 화면으로 돌아가기 ]', {
-            fontSize: '24px', fontFamily: 'Arial', color: '#4169E1',
-            backgroundColor: '#FFF', padding: { x: 20, y: 10 }
+            fontSize: '32px', fontFamily: 'Arial', color: '#21496a',
+            backgroundColor: '#FFF', padding: { x: 20, y: 28 }
         }).setOrigin(0.5).setDepth(20).setInteractive({ useHandCursor: true });
 
         restartBtn.on('pointerdown', () => {

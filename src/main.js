@@ -1,8 +1,9 @@
+import MaldivesScene from './scenes/MaldivesScene.js';
 import BootScene from './scenes/BootScene.js?v=paint1';
-import IntroScene from './scenes/IntroScene.js';
+import IntroScene from './scenes/IntroScene.js?v=voyage1';
 import GameScene from './scenes/GameScene.js?v=paint1';
 import StoryScene from './scenes/StoryScene.js';
-import EndingScene from './scenes/EndingScene.js?v=paint1';
+import EndingScene from './scenes/EndingScene.js?v=voyage1';
 import AquariumScene from './scenes/AquariumScene.js?v=paint1';
 
 const config = {
@@ -27,7 +28,7 @@ const config = {
             debug: false
         }
     },
-    scene: [BootScene, IntroScene, GameScene, StoryScene, EndingScene, AquariumScene]
+    scene: [BootScene, IntroScene, GameScene, StoryScene, EndingScene, AquariumScene, MaldivesScene]
 };
 
 // 디바운스/에러 방지를 위한 윈도우 에러 캡처 (게임 진행 방해 최소화)
@@ -35,9 +36,9 @@ window.addEventListener('error', (e) => {
     console.warn("Error Handled to prevent freeze:", e.message);
 });
 
-import PlayerModel from './models/PlayerModel.js';
+import PlayerModel from './models/PlayerModel.js?v=voyage1';
 import { FISH_TYPES } from './models/FishData.js';
-import UIManager from './utils/UIManager.js?v=paint1';
+import UIManager from './utils/UIManager.js?v=voyage1';
 import SoundManager from './utils/SoundManager.js';
 
 // 글로벌 모델 및 매니저 초기화
@@ -52,6 +53,16 @@ uiManager.initPersistentUI();
 window.gameManagers = { playerModel, uiManager, soundManager };
 
 const game = new Phaser.Game(config);
+
+// Leaving a tall water scene during a phone resize can restore the previous canvas width.
+window.addEventListener('resize', () => requestAnimationFrame(() => {
+    const parent = game.canvas?.parentElement;
+    if (!parent) return;
+    const expected = Math.min(parent.clientWidth, parent.clientHeight * game.scale.width / game.scale.height);
+    if (Math.abs(game.canvas.getBoundingClientRect().width - expected) > 1) {
+        game.scale.setGameSize(game.scale.width, game.scale.height);
+    }
+}));
 
 // UIManager에서 씬 전환을 위해 Phaser 게임 인스턴스 참조를 글로벌에 저장
 window.gameManagers._phaserGame = game;
