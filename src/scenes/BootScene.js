@@ -1,4 +1,4 @@
-import { artFiles, artUrl } from '../utils/PaintedArt.js';
+import { artFiles, artUrl } from '../utils/PaintedArt.js?v=freeplay2';
 
 export default class BootScene extends Phaser.Scene {
     constructor() {

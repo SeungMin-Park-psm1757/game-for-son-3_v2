@@ -1,5 +1,6 @@
 import { GIFT_COST, TICKET_COST } from '../models/PlayerModel.js?v=voyage1';
-import { artUrl } from './PaintedArt.js';
+import { artUrl } from './PaintedArt.js?v=freeplay2';
+import { voyageFish, voyageZoneName, voyageCollected } from '../data/MaldivesData.js?v=freeplay2';
 import { arithmetic } from './FamilyPlay.js';
 // DOM 오버레이를 담당하는 UI 모듈
 // 상점, 퀴즈 팝업 등 Canvas 외부의 HTML 요소를 제어합니다.
@@ -1026,7 +1027,11 @@ export default class UIManager {
         this.bookBtn = document.createElement('button');
         this.bookBtn.id = 'book-open-btn';
         this.bookBtn.innerText = '📖 도감 (Book)';
-        this.bookBtn.onclick = () => this.openEncyclopedia();
+        this.bookBtn.onclick = () => {
+            const manager = window.gameManagers?._phaserGame?.scene;
+            if (manager?.isActive('GameScene') && manager.getScene('GameScene').maldivesZone) this.openVoyageBook();
+            else this.openEncyclopedia();
+        };
         this.bookBtn.className = 'persistent-btn';
         this.shopBtn.className = 'persistent-btn pulse-anim';
 
@@ -1805,6 +1810,31 @@ export default class UIManager {
         };
     }
 
+    openVoyageBook() {
+        if (this.isQuizActive || this.playerModel.maldives.stage !== 'ticket') return;
+        this.hidePersistentUI();
+        this.container.style.pointerEvents = 'auto';
+        const state = this.playerModel.maldives;
+        const cards = voyageFish.map(f => {
+            const count = state.found?.[f.id] || 0;
+            return `<article class="fish-card ${count ? 'discovered' : 'undiscovered'} enhanced-fish-card">
+                <div class="fish-card-top"><span class="fish-tag region-tag">${voyageZoneName(f.id[0])}</span></div>
+                <div class="fish-img-container"><img class="fish-img-sprite" src="${artUrl(f.id)}" alt="" ${this.getFishImageStyle(f, count > 0)}></div>
+                <h3>${count ? f.name : '???'}</h3><p class="fish-grade">${count ? f.grade : '???'}</p>
+                <p class="fish-count">${count}회 발견</p>
+                ${count ? `<p class="fish-reward">${f.info}</p>` : ''}
+                </article>`;
+        }).join('');
+        this.container.innerHTML = `<div id="voyage-book-popup" class="popup-box encyclopedia-popup">
+            <div class="shop-header encyclopedia-header"><div><h2>몰디브 도감 📖</h2><p>도감 ${voyageCollected(state)} / 20종</p></div>
+            <button id="voyage-book-close">❌ 닫기</button></div>
+            <div class="encyclopedia-scroll"><div class="collection-action-row"><button id="voyage-book-mainland" class="collection-action-btn">본편 도감</button></div>
+            <div class="encyclopedia-grid">${cards}</div></div></div>`;
+        this.currentPopup = this.mountModal('voyage-book-popup');
+        document.getElementById('voyage-book-close').onclick = () => this.closePopup();
+        document.getElementById('voyage-book-mainland').onclick = () => { this.resetPopupState(false); this.openEncyclopedia(); };
+    }
+
     openEncyclopedia() {
         if (this.isQuizActive) return;
         this.hidePersistentUI();
@@ -1883,6 +1913,7 @@ export default class UIManager {
                             <button id="encyclopedia-open-combo" class="collection-action-btn">🧩 조합 도감</button>
                             <button id="encyclopedia-open-event" class="collection-action-btn">🃏 이벤트 카드</button>
                             <button id="encyclopedia-open-milestone" class="collection-action-btn">🏆 포획 기록</button>
+                            ${this.playerModel.maldives.stage === 'ticket' ? '<button id="encyclopedia-open-voyage" class="collection-action-btn">🌊 몰디브 도감</button>' : ''}
                         </div>
                         <div class="collection-stamp-grid">
                             ${stampHTML}
@@ -1911,6 +1942,8 @@ export default class UIManager {
         document.getElementById('encyclopedia-open-combo').onclick = () => { this.resetPopupState(false); this.openComboBook(); };
         document.getElementById('encyclopedia-open-event').onclick = () => { this.resetPopupState(false); this.openEventCardBook(); };
         document.getElementById('encyclopedia-open-milestone').onclick = () => { this.resetPopupState(false); this.openFishMilestonePopup(); };
+        const voyageButton = document.getElementById('encyclopedia-open-voyage');
+        if (voyageButton) voyageButton.onclick = () => { this.resetPopupState(false); this.openVoyageBook(); };
         this.bindEncyclopediaFilters(this.currentPopup);
     }
 

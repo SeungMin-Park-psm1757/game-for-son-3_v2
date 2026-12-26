@@ -181,3 +181,25 @@ export function nextLine(state) {
         state.line = 0;
     }
 }
+
+
+// Postgame free fishing: the same catch engine as the mainland, but a separate
+// pool and collection. Previously photographed species are virtual catch/release.
+const voyageBalance = [
+    { grade: 'N', baseWeight: 38, baseReward: 140, catchMax: 140, difficulty: 1.2, scale: 0.20 },
+    { grade: 'R', baseWeight: 15, baseReward: 240, catchMax: 260, difficulty: 2.0, scale: 0.32 },
+    { grade: 'SR', baseWeight: 5, baseReward: 420, catchMax: 480, difficulty: 3.2, scale: 0.50 }
+];
+export const voyageFish = fish.map(f => ({
+    ...f, ...voyageBalance[f.tier], region: f.id[0] === 'O' || f.id[0] === 'R' ? 3 : 2,
+    color: [0xb8e5ef, 0x7ce5c4, 0xffd76b][f.tier], voyage: true
+}));
+export function voyagePool(zone) {
+    return voyageFish.filter(f => f.id[0] === zone);
+}
+export function voyageZoneName(zone) {
+    return zones.find(z => z[0] === zone)?.[1] || '몰디브';
+}
+export function voyageCollected(state, zone = null) {
+    return voyageFish.filter(f => (!zone || f.id[0] === zone) && state?.found?.[f.id] > 0).length;
+}

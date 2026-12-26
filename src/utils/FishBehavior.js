@@ -1,5 +1,9 @@
 /** Distinct ambient swimming profiles; animations use existing PNGs, no new assets. */
 const BEHAVIOR_BY_FISH = Object.freeze({
+    M1:'school', M2:'bottom', M3:'dash', M4:'glide',
+    L1:'cruise', L2:'bottom', L3:'bottom', L4:'glide', L5:'school',
+    R1:'cruise', R2:'cruise', R3:'glide', R4:'school', R5:'cruise', R6:'dash',
+    O1:'school', O2:'school', O3:'dash', O4:'dash', O5:'glide',
     fish_anchovy:'school', fish_smelt:'school', fish_gizzard_shad:'school', fish_pirami:'school',
     fish_loach:'bottom', fish_flounder:'bottom', fish_gwangeo:'bottom', fish_mangdoong:'bottom',
     fish_catfish:'bottom', fish_monkfish:'bottom', fish_moray_eel:'bottom',

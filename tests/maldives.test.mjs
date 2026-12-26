@@ -114,3 +114,50 @@ test('the travel book has 20 illustrated entries and a four-photo route', () => 
     }
     assert.equal(Object.keys(state.found).length, 20);
 });
+
+import { voyageFish, voyagePool, voyageCollected } from '../src/data/MaldivesData.js';
+import { getRandomFish, FISH_TYPES } from '../src/models/FishData.js';
+
+test('all 20 voyage fish use the mainland catch shape in four separate pools', () => {
+    assert.equal(FISH_TYPES.length, 49);
+    assert.deepEqual(zones.map(([id])=>voyagePool(id).length), [4,5,6,5]);
+    globalThis.window = { gameManagers: { playerModel: { isTutorialBoostActive: () => false } } };
+    for (const [id] of zones) {
+        const pool = voyagePool(id);
+        const reached = new Set();
+        const old = Math.random;
+        try {
+            for (let i=0; i<1000; i++) {
+                Math.random=()=>i/1000;
+                const f=getRandomFish(2,pool[0].region,1,0,1,{avoidSpecialItems:true,fishPool:pool});
+                assert.equal(f.id[0],id); assert.ok(f.catchMax>0 && f.baseReward>0);
+                reached.add(f.id);
+            }
+        } finally { Math.random=old; }
+        assert.equal(reached.size,pool.length);
+    }
+    assert.equal(voyageFish.length,20);
+});
+
+test('free fishing preserves prior photo, pending dialogue, ticket, base collection and atomic coin settlement', t => {
+    const prior={version:1,stage:'ticket',found:{M1:2},photos:{M:'M1'},dialog:['roots'],line:2,seen:{pier:true}};
+    const model=seed(5,200,{maldives:prior});
+    assert.equal(model.recordVoyageCatch('M2',140),true);
+    assert.equal(model.recordVoyageCatch('R1',140),true);
+    assert.equal(model.recordVoyageCatch('fish_carp',999),false);
+    const reloaded=new PlayerModel();
+    assert.equal(reloaded.gold,480);
+    assert.deepEqual(reloaded.maldives.found,{M1:2,M2:1,R1:1});
+    assert.deepEqual(reloaded.maldives.photos,prior.photos);
+    assert.deepEqual(reloaded.maldives.dialog,prior.dialog);
+    assert.equal(reloaded.maldives.line,2);
+    assert.equal(reloaded.maldives.stage,'ticket');
+    assert.equal(reloaded.fishCollection.monkfish,7);
+    assert.equal(voyageCollected(reloaded.maldives),3);
+    assert.equal(voyageCollected(reloaded.maldives,'M'),2);
+    t.mock.method(console,'warn',()=>{});
+    localStorage.setItem=()=>{throw Error('full');};
+    assert.equal(reloaded.recordVoyageCatch('O5',420),false);
+    assert.equal(reloaded.gold,480);
+    assert.equal(reloaded.maldives.found.O5,undefined);
+});

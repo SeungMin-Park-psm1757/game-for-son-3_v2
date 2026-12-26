@@ -1,3 +1,4 @@
+import { voyageFish } from '../data/MaldivesData.js?v=freeplay2';
 import { saveGameData, loadGameData } from '../utils/Storage.js?v=voyage1';
 import {
     COMBO_BOOK_ENTRIES,
@@ -450,6 +451,24 @@ export default class PlayerModel {
             return false;
         }
         this.listeners.forEach((callback) => callback(this));
+        return true;
+    }
+
+    // Settle discovery and coins in one write. Do not touch mainland fish counts,
+    // legacy photo/story progress, or the one-time ticket entitlement.
+    recordVoyageCatch(fishId, gold) {
+        if (this.maldives.stage !== 'ticket' || !voyageFish.some(f => f.id === fishId) ||
+            !Number.isSafeInteger(gold) || gold < 0 || !Number.isSafeInteger(this.gold + gold)) return false;
+        const old = this.maldives, oldGold = this.gold;
+        const found = { ...(old.found || {}) };
+        found[fishId] = (found[fishId] || 0) + 1;
+        this.maldives = { ...old, found, zone: fishId[0] };
+        this.gold += gold;
+        if (!this.persist()) {
+            this.maldives = old; this.gold = oldGold;
+            return false;
+        }
+        this.listeners.forEach(callback => callback(this));
         return true;
     }
 

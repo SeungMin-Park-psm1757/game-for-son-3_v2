@@ -1,5 +1,13 @@
 // Shared by the Phaser loader and the DOM collection, shop and rewards.
 export const artFiles = {
+    voyage_M: 'maldives/M.webp',
+    voyage_L: 'maldives/L.webp',
+    voyage_R: 'maldives/R.webp',
+    voyage_O: 'maldives/O.webp',
+    M1: 'maldives/M1.webp', M2: 'maldives/M2.webp', M3: 'maldives/M3.webp', M4: 'maldives/M4.webp',
+    L1: 'maldives/L1.webp', L2: 'maldives/L2.webp', L3: 'maldives/L3.webp', L4: 'maldives/L4.webp', L5: 'maldives/L5.webp',
+    R1: 'maldives/R1.webp', R2: 'maldives/R2.webp', R3: 'maldives/R3.webp', R4: 'maldives/R4.webp', R5: 'maldives/R5.webp', R6: 'maldives/R6.webp',
+    O1: 'maldives/O1.webp', O2: 'maldives/O2.webp', O3: 'maldives/O3.webp', O4: 'maldives/O4.webp', O5: 'maldives/O5.webp',
     bg_aquarium: 'bg_aquarium.png',
     bg_coast: 'bg_coast.png',
     bg_freshwater: 'bg_freshwater.png',
