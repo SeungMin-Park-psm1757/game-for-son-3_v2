@@ -1,10 +1,10 @@
-import MaldivesScene from './scenes/MaldivesScene.js?v=freeplay2';
-import BootScene from './scenes/BootScene.js?v=freeplay2';
-import IntroScene from './scenes/IntroScene.js?v=voyage1';
-import GameScene from './scenes/GameScene.js?v=freeplay2';
-import StoryScene from './scenes/StoryScene.js';
-import EndingScene from './scenes/EndingScene.js?v=voyage1';
-import AquariumScene from './scenes/AquariumScene.js?v=paint1';
+import MaldivesScene from './scenes/MaldivesScene.js?v=tide1';
+import BootScene from './scenes/BootScene.js?v=tide1';
+import IntroScene from './scenes/IntroScene.js?v=tide1';
+import GameScene from './scenes/GameScene.js?v=tide1';
+import StoryScene from './scenes/StoryScene.js?v=tide1';
+import EndingScene from './scenes/EndingScene.js?v=tide1';
+import AquariumScene from './scenes/AquariumScene.js?v=tide1';
 
 const config = {
     type: Phaser.AUTO,
@@ -36,9 +36,9 @@ window.addEventListener('error', (e) => {
     console.warn("Error Handled to prevent freeze:", e.message);
 });
 
-import PlayerModel from './models/PlayerModel.js?v=freeplay2';
+import PlayerModel from './models/PlayerModel.js?v=tide1';
 import { FISH_TYPES } from './models/FishData.js';
-import UIManager from './utils/UIManager.js?v=freeplay2';
+import UIManager from './utils/UIManager.js?v=tide1';
 import SoundManager from './utils/SoundManager.js';
 
 // 글로벌 모델 및 매니저 초기화

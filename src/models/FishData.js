@@ -191,7 +191,7 @@ export const getRandomFish = (rodLuckLevel, currentRegion, castingBonus = 1, com
         }
 
         // --- 최초 5분 보호: 쉬운 등급은 더 자주, 어려운 등급은 등장하지 않음 ---
-        if (isTutorialBoostActive) {
+        if (isTutorialBoostActive && !fish.voyage) {
             if (fish.grade === 'N' || fish.grade === 'R') {
                 weight *= 2;
             } else if (fish.grade === 'SR' || fish.grade === 'SSR') {

@@ -4,12 +4,13 @@ from pathlib import Path
 import time, os
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
+ThreadingHTTPServer.request_queue_size = 64
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 server=ThreadingHTTPServer(("127.0.0.1",0),QuietHandler)
 Thread(target=server.serve_forever,daemon=True).start()
 url=f"http://127.0.0.1:{server.server_port}/"
-out=Path('test-output/freeplay')
+out=Path('test-output/tide/freeplay')
 out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
@@ -64,7 +65,7 @@ with sync_playwright() as pw:
             before=d['gold']; before_count=sum(d['found'].values())
             p.screenshot(path=out/f'{w}-{zone}-idle.png')
             press('#book-open-btn');p.locator('#voyage-book-popup').wait_for()
-            assert p.locator('#voyage-book-popup .fish-card').count()==20
+            assert p.locator('#voyage-book-popup .fish-card').count()==28
             press('#voyage-book-close')
             p.wait_for_timeout(200)
             # Cast at a real target, hold with pointer after bite.

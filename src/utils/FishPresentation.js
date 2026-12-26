@@ -1,5 +1,6 @@
 /** Logical fish sizes are independent of PNG source resolution and scene scale. */
 export const FISH_SIZE_CLASS = Object.freeze({
+    M5: 'S', M6: 'ML', L6: 'L', L7: 'S', R7: 'L', R8: 'MS', O6: 'XL', O7: 'SPECIAL',
     M1: 'M', M2: 'S', M3: 'ML', M4: 'L',
     L1: 'MS', L2: 'S', L3: 'MS', L4: 'MS', L5: 'M',
     R1: 'XS', R2: 'S', R3: 'S', R4: 'MS', R5: 'MS', R6: 'M',

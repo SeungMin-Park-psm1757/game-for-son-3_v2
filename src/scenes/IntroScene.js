@@ -341,10 +341,10 @@ export default class IntroScene extends Phaser.Scene {
 
                     this.scene.start('StoryScene', {
                         storyData: [
-                            { speaker: '아빠', portrait: 'char_dad', text: '정우야, 아빠는 나라를 지키러 부대로 간단다. 엄마랑 세연이 잘 부탁해!' },
-                            { speaker: '엄마', portrait: 'char_mom', text: '여보, 조심히 다녀와요. 정우야, 엄마는 집안일을 해야 하니까 세연이랑 잘 놀아 주렴.' },
-                            { speaker: '세연', portrait: 'char_seyeon', text: '오빠... 나 배고파... 맛있는 까까 사 먹고 싶어!!' },
-                            { speaker: '정우', portrait: 'char_jeongwoo', text: '걱정 마, 세연아! 오빠가 낚시해서 물고기도 잡고 돈도 벌어 올게!!' }
+                            { speaker: '아빠', portrait: 'char_dad', text: '아빠는 부대에 다녀올게.\n정우야, 첫 낚시 준비됐니?' },
+                            { speaker: '엄마', portrait: 'char_mom', text: '구명조끼도 챙겼어.\n엄마랑 같이 부두로 가자!' },
+                            { speaker: '세연', portrait: 'char_seyeon', text: '오빠, 내가 먼저 찾으면\n간식은 반반이야!' },
+                            { speaker: '정우', portrait: 'char_jeongwoo', text: '좋아! 동그라미를 누르고\n입질이 오면 꾹 누를게!' }
                         ],
                         nextScene: 'GameScene',
                         nextSceneData: { region: regionCode }

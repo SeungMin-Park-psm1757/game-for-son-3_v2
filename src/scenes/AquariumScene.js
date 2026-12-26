@@ -1,9 +1,11 @@
 import { fitBackgroundCover } from '../utils/ImagePresentation.js';
-import { fitWaterScene } from '../utils/WaterScene.js?v=paint1';
+import { fitWaterScene } from '../utils/WaterScene.js?v=tide1';
+import { zones, voyagePool, voyageCollected } from '../data/MaldivesData.js?v=tide1';
+import { artUrl } from '../utils/PaintedArt.js?v=tide1';
 import { FISH_TYPES } from '../models/FishData.js';
 import { getAquariumRegionHeights, getFishSlot, getFishBounds } from '../utils/AquariumLayout.js';
-import { getFishDisplayWidth } from '../utils/FishPresentation.js';
-import { getFishBehavior } from '../utils/FishBehavior.js';
+import { getFishDisplayWidth } from '../utils/FishPresentation.js?v=tide1';
+import { getFishBehavior } from '../utils/FishBehavior.js?v=tide1';
 import { getEventFishTheme } from '../utils/EventFishVisual.js';
 import {
     AQUARIUM_TANK_UPGRADES,
@@ -352,7 +354,7 @@ class AquariumScene extends Phaser.Scene {
     createTitleAndButtons() {
         const width = this.scale.width;
 
-        this.add.text(width / 2, 38, '내 수족관', {
+        this.add.text(width / 2, 27, '내 수족관', {
             fontSize: '32px',
             fontFamily: 'Arial',
             fontStyle: 'bold',
@@ -361,7 +363,7 @@ class AquariumScene extends Phaser.Scene {
             strokeThickness: 5
         }).setOrigin(0.5).setDepth(30);
 
-        this.statusText = this.add.text(width / 2, 114, '', {
+        this.statusText = this.add.text(width / 2, 99, '', {
             fontSize: '21px',
             fontFamily: 'Arial',
             color: '#fff3c9',
@@ -369,32 +371,36 @@ class AquariumScene extends Phaser.Scene {
             strokeThickness: 4,
             align: 'center',
             lineSpacing: 6,
-            wordWrap: { width: width * 0.8 }
+            wordWrap: { width: width * 0.96 }
         }).setOrigin(0.5).setDepth(30);
 
-        this.backBtn = this.createButton(10, 174, '⬅ 돌아가기', 0);
+        const hasTicket = this.model.maldives?.stage === 'ticket';
+        const buttonWidth = Math.floor((width - 8) / (hasTicket ? 5 : 4)) - 8;
+        this.backBtn = this.createButton(0, buttonWidth, '⬅\n돌아가기');
         this.backBtn.on('pointerdown', () => {
             this.soundManager.playCoin();
             this.scene.start('IntroScene');
         });
 
-        this.magBtn = this.createButton(width - 10, 174, '🔍 돋보기 켜기', 1);
+        this.magBtn = this.createButton(3, buttonWidth, '🔍 돋보기\n켜기');
         this.magBtn.on('pointerdown', () => {
             this.soundManager.playCoin();
             this.toggleMagnifier();
         });
 
-        this.shopBtn = this.createButton(324, 174, '🛍 꾸미기 & 간식', 0);
+        this.shopBtn = this.createButton(2, buttonWidth, '🛍 꾸미기\n간식');
         this.shopBtn.on('pointerdown', () => {
             this.soundManager.playCoin();
             this.openAquariumShop();
         });
 
-        this.upgradeBtn = this.createButton(155, 174, '🏗 확장 & 명예', 0);
+        this.upgradeBtn = this.createButton(1, buttonWidth, '🏗 확장\n명예');
         this.upgradeBtn.on('pointerdown', () => {
             this.soundManager.playCoin();
             this.openAquariumUpgradeShop();
         });
+
+        if (hasTicket) this.createSeaWindow(buttonWidth);
 
         this.noticeText = this.add.text(width / 2, this.scale.height - 72, '', {
             fontSize: '22px',
@@ -408,20 +414,90 @@ class AquariumScene extends Phaser.Scene {
         }).setOrigin(0.5).setDepth(240).setVisible(false);
     }
 
-    createButton(x, y, label, originX = 0) {
-        const button = this.add.text(x, y, label, {
-            fontSize: '22px',
+    createButton(index, width, label) {
+        const button = this.add.text(8 + index * (width + 8), 156, label, {
+            fontSize: '25px',
             fontFamily: 'Arial',
             color: '#ffffff',
             stroke: '#000000',
             strokeThickness: 4,
             backgroundColor: '#103544',
-            padding: { x: 9, y: 12 }
-        }).setOrigin(originX, 0).setDepth(30).setInteractive({ useHandCursor: true });
+            align: 'center', fixedWidth: width, fixedHeight: 98,
+            padding: { y: 14 }
+        }).setDepth(30).setInteractive({ useHandCursor: true });
 
         button.on('pointerover', () => button.setBackgroundColor('#49617c'));
         button.on('pointerout', () => button.setBackgroundColor('#153947'));
         return button;
+    }
+
+    // A window onto the original habitat. Never put sightings in the feeding
+    // or inventory arrays, even when their encounter count exceeds five.
+    createSeaWindow(buttonWidth) {
+        const state = this.model.maldives;
+        const dialog = document.createElement('dialog');
+        dialog.id = 'sea-window';
+        dialog.setAttribute('aria-label', '몰디브 바다 창');
+        dialog.innerHTML = `
+            <img class="sea-habitat" alt="">
+            <header><strong>몰디브 바다 창</strong><button type="button">수족관으로</button></header>
+            <nav aria-label="바다 고르기"></nav>
+            <div class="sea-swimmers"></div>
+            <footer aria-live="polite"></footer>`;
+        document.body.appendChild(dialog);
+        this.events.once('shutdown', () => dialog.remove());
+        const nav = dialog.querySelector('nav');
+        const swimmers = dialog.querySelector('.sea-swimmers');
+        const footer = dialog.querySelector('footer');
+        const habitat = dialog.querySelector('.sea-habitat');
+        dialog.querySelector('header button').onclick = () => dialog.close();
+
+        const showZone = ([id, name]) => {
+            const pool = voyagePool(id);
+            const found = pool.filter(f => state.found?.[f.id] > 0);
+            dialog.dataset.zone = id;
+            habitat.src = artUrl('voyage_' + id);
+            for (const tab of nav.children) tab.setAttribute('aria-pressed', tab.dataset.zone === id);
+            swimmers.replaceChildren();
+            swimmers.style.setProperty('--rows', Math.ceil(found.length / 2) || 1);
+            const showAll = () => {
+                swimmers.classList.remove('solo');
+                for (const b of swimmers.children) b.hidden = false;
+                footer.innerHTML = `<strong>${name} · ${found.length}/${pool.length}종</strong>
+                    <p>${found.length ? '가까이 보고 싶은 친구를 눌러 봐!' : '이 바다에서 친구를 만나면 여기에 나타나!'}</p>`;
+            };
+            for (const f of found) {
+                const b = document.createElement('button');
+                b.dataset.fish = f.id;
+                // Scale the drawing by species but keep the whole swim slot tappable.
+                b.style.setProperty('--size', Math.min(84, 48 + getFishDisplayWidth(f, 'aquarium') / 6) + '%');
+                b.innerHTML = `<img src="${artUrl(f.id)}" alt="${f.name}">`;
+                b.onclick = () => {
+                    if (swimmers.classList.contains('solo')) return showAll();
+                    swimmers.classList.add('solo');
+                    for (const other of swimmers.children) other.hidden = other !== b;
+                    footer.innerHTML = `<strong>${f.name}</strong><p>${f.info}</p>
+                        <button type="button">다 같이 보기</button>`;
+                    footer.querySelector('button').onclick = () => { showAll(); b.focus(); };
+                };
+                swimmers.appendChild(b);
+            }
+            showAll();
+        };
+        for (const zone of zones) {
+            const tab = document.createElement('button');
+            tab.dataset.zone = zone[0];
+            tab.textContent = zone[1].replace(/ (\S+)$/, '\n$1');
+            tab.onclick = () => showZone(zone);
+            nav.appendChild(tab);
+        }
+        this.seaBtn = this.createButton(4, buttonWidth, '몰디브\n바다 창').setColor('#ffe493');
+        this.seaBtn.on('pointerup', () => {
+            if (this.isMagnifying) this.toggleMagnifier(false);
+            this.soundManager.playCoin();
+            showZone(zones.find(([id]) => voyageCollected(state, id)) || zones[0]);
+            dialog.showModal();
+        });
     }
 
     getFishTextureKey(fishData) {
@@ -891,7 +967,7 @@ class AquariumScene extends Phaser.Scene {
         if (this.magLensEl) {
             this.magLensEl.style.display = this.isMagnifying ? 'block' : 'none';
         }
-        this.magBtn.setText(this.isMagnifying ? '🔍 돋보기 끄기' : '🔍 돋보기 켜기');
+        this.magBtn.setText(this.isMagnifying ? '🔍 돋보기\n끄기' : '🔍 돋보기\n켜기');
 
         if (this.isMagnifying) {
             const pointer = this.input.activePointer;

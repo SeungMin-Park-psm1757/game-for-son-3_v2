@@ -1,4 +1,45 @@
-# 2026-12-26 — 자유 낚시 개편 (현행)
+# 물결 탐험대 · 자유낚시
+
+왕복 티켓을 산 뒤 **상점 → 선물 → 몰디브로 출발**에서 네 바다를 바로 고른다. 물속 원을 누른 후 계속 누르거나 천천히 톡톡 누른다. 낚시 9종과 관찰 19종은 같은 입력을 쓴다. 관찰은 줄과 찌가 사라지고 생물에 초점이 맞는다. 분류는 어린이용 게임 규칙이며 법적 보호종 목록이 아니다.
+
+## 도감과 성장
+
+- 기존 20종과 새 8종을 합쳐 맹그로브 6, 석호 7, 산호초 8, 먼바다 7종이다. 본편 49종은 별도다. 지도에서 미루와 이야기하거나 여행 도감에서 발견한 생물의 두 줄 대화 및 지난 이야기 6편을 다시 본다. 다시 보기는 보상과 진행에 관여하지 않는다.
+- 내 수족관 → 몰디브 바다 창은 발견한 종을 한 번씩 보여 준다. 개별 생물을 누르면 확대하고 생태를 읽는다. 일반 수조에 가두거나 판매하지 않는다.
+- 기존 발견 횟수를 포함해 4회마다 탐험 레벨이 1 오른다. Lv.1부터 Lv.10까지 단계마다 탭과 길게 누르기의 진행 속도에 기본값의 3%를 더한다. 최고 보너스는 27%다. 어느 종도 레벨로 잠그지 않는다. 한 지역에서 이미 본 친구가 3회 연속 나오면 다음에는 미발견 종을 보장한다. 빈 칸이 없으면 전체 풀로 돌아간다.
+- 기존 fishingGameData.maldives 버전 1에 gear(구매 여부)와 repeats(지역별 중복 횟수)를 필요할 때 추가한다. 발견 기록이 없는 새 티켓도 허용한다. 구매·발견은 각각 골드와 한 번에 저장하고 실패 시 되돌린다. 사진, 과거 대화, 본편 장비, 산수 설정을 유지한다.
+
+## 행사와 상점
+
+세 번째 성공마다 아래 순서로 반복한다. 지역 이동으로 순서를 바꿀 수 없다. 두 번째 순환부터 기본 행사 골드만 절반이다. 퀴즈 배율 계산 뒤에 행사 골드를 더한다.
+
+|행사|기본 골드|효과|
+|---|---:|---|
+|은빛 행렬|40|현재 지역에서 처음 만나는 생물 우선|
+|달빛 파도|50|게이지 50%에서 시작|
+|진주 찾기|60|좋음·완벽 판정이면 60G 추가|
+|등대 불빛|70|SR 추첨 가중치 3배|
+
+티켓 보유자 전용 **상점 → 여행**에서 한 번씩 구매한다. 별 장갑 300G는 탭 진행량 25% 증가, 산호 망원경 600G는 연속 중복 상한 2회, 햇살 릴 900G는 누르기 진행량 20% 증가, 조개 지갑 1,200G는 매 행사 20G 추가다.
+
+## 새 생물의 참고 자료
+
+지역은 관찰에 적합한 서식 환경을 골라 그린 게임 장면이다. 이름은 어린이가 읽을 별칭이며 학명은 src/data/MaldivesData.js에 있다.
+
+- M5 [어린 퉁돔과 맹그로브](https://www.fao.org/fishery/docs/CDrom/bobp/cd1/Bobp/Publns/MAG/021.pdf#page=160), M6 [맹그로브 가오리](https://maldivesmarinelife.com/species/urogymnus-granulatus/)
+- L6·R7 [해초밭의 푸른바다거북과 산호초의 매부리바다거북](https://oliveridleyproject.org/blog/is-seagrass-on-the-menu-for-hawksbills-in-the-maldives/), L7 [색띠 쥐치](https://maldivesmarinelife.com/species/rhinecanthus-aculeatus/), R8 [낮문어](https://maldivesmarinelife.com/species/octopus-cyanea/)
+- O6 [돌고래 이동](https://www.maldivesunderwaterinitiative.com/dolphin-sightings-2), O7 [고래상어 관찰](https://maldiveswhalesharkresearch.org/wp-content/uploads/2021/08/Guide-to-whale-sharks-and-code-of-conduct.pdf)
+
+## 재현
+
+저장소 루트에서 npm test 실행 후 Chrome과 Python Playwright로 아래를 실행한다. 각 스크립트가 임시 로컬 서버와 격리 브라우저를 사용한다.
+
+- python -X utf8 tests/tide_water.py — 8개 배경의 파도와 캐스팅 좌표, 터치, 발판, 물고기, HUD.
+- python -X utf8 tests/tide_play.py — 테스트 티켓, 신규 8종 추첨과 퀴즈 출제만 제어한 실제 입력·정산, 설정·대화·상점과 재로드.
+- python -X utf8 tests/tide_tank.py — 티켓 없음, 새 티켓, 부분 도감, 전체 도감에서 관찰 및 복귀.
+- python -X utf8 tests/maldives_freeplay.py — 테스트 저장에서 일반 추첨으로 4구역 왕복.
+
+# 2026-12-26 — 자유 낚시 개편 (08c4344 기록)
 
 - 티켓 소유 시 네 지역 모두 즉시 선택. 별도 사진 모드, 스토리 순서 잠금, 자동 대사 진행 제거.
 - 본편 GameScene을 사용해 과녁 캐스팅 → 입질 → 누르거나 천천히 연타 → 보상/퀴즈/골드 → 다음 캐스팅으로 진행. 여행 어종 20종은 지역별 별도 풀과 도감으로 관리하며 기존 도감 49종 및 수조·본편 진행에는 영향 없음.

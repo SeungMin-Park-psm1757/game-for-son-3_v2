@@ -3,25 +3,41 @@ export const fish = [
     {"id": "M2", "name": "쏙입 은물고기", "latin": "Gerres oyena", "photo": false, "tier": 0, "info": "모래 속 작은 먹이를 쏙쏙 찾아요."},
     {"id": "M3", "name": "파랑지느러미 전갱이", "latin": "Caranx melampygus", "photo": false, "tier": 1, "info": "산호초를 헤엄치다가 물길 어귀에도 나타나요."},
     {"id": "M4", "name": "까만끝 아기상어", "latin": "Carcharhinus melanopterus", "photo": true, "tier": 2, "info": "얕은 바다를 지나는 상어예요. 멀리서 봐요."},
+    {"id":"M5","name":"줄무늬 새끼퉁돔","latin":"Lutjanus argentimaculatus","photo":true,"tier":0,"info":"어릴 때 뿌리 옆에 숨어요. 자라면 깊은 암초로 가요."},
+    {"id":"M6","name":"별점 가오리","latin":"Urogymnus granulatus","photo":true,"tier":2,"info":"맹그로브 옆 모래밭에 쉬어요. 긴 꼬리는 멀리서 봐요."},
     {"id": "L1", "name": "도장점 황제돔", "latin": "Lethrinus harak", "photo": true, "tier": 0, "info": "옆구리에 큰 점이 있어요. 해초밭에서 찾아봐요."},
     {"id": "L2", "name": "긴수염 촉수", "latin": "Parupeneus macronemus", "photo": false, "tier": 0, "info": "긴 턱수염으로 바닥을 더듬어요."},
     {"id": "L3", "name": "줄점 촉수", "latin": "Parupeneus barberinus", "photo": false, "tier": 1, "info": "긴 줄 하나, 점 하나로 알아볼 수 있어요."},
     {"id": "L4", "name": "검은테 복어", "latin": "Arothron immaculatus", "photo": true, "tier": 1, "info": "꼬리 가장자리에 까만 테가 있어요. 눈으로만 봐요."},
     {"id": "L5", "name": "파랑네줄 퉁돔", "latin": "Lutjanus kasmira", "photo": false, "tier": 2, "info": "여러 마리가 같은 방향으로 줄지어 다녀요."},
+    {"id":"L6","name":"푸른바다거북","latin":"Chelonia mydas","photo":true,"tier":1,"info":"해초밭에서 잎을 뜯어 먹어요. 숨을 쉬러 수면에 올라와요."},
+    {"id":"L7","name":"색띠 쥐치","latin":"Rhinecanthus aculeatus","photo":true,"tier":0,"info":"석호 모래밭에서 먹이를 찾아요. 눈 옆에는 파란 줄이 있어요."},
     {"id": "R1", "name": "몰디브 흰동가리", "latin": "Amphiprion nigripes", "photo": true, "tier": 0, "info": "말미잘 사이에서 얼굴을 내밀어요."},
     {"id": "R2", "name": "실깃 나비고기", "latin": "Chaetodon auriga", "photo": true, "tier": 0, "info": "진짜 눈은 검은 띠 속에 숨어 있어요."},
     {"id": "R3", "name": "깃발 물고기", "latin": "Zanclus cornutus", "photo": true, "tier": 1, "info": "등지느러미가 긴 깃발처럼 나부껴요."},
     {"id": "R4", "name": "하늘빛 양쥐돔", "latin": "Acanthurus leucosternon", "photo": true, "tier": 1, "info": "바위에 붙은 조류를 여럿이 뜯어 먹어요."},
     {"id": "R5", "name": "흰물방울 쥐치", "latin": "Balistoides conspicillum", "photo": true, "tier": 2, "info": "커다란 흰 점들이 배 쪽에 모여 있어요."},
     {"id": "R6", "name": "붉은 퉁돔", "latin": "Lutjanus bohar", "photo": false, "tier": 0, "info": "산호초 비탈의 깊은 쪽도 헤엄쳐요."},
+    {"id":"R7","name":"매부리바다거북","latin":"Eretmochelys imbricata","photo":true,"tier":2,"info":"휘어진 부리로 암초 틈에 있는 해면동물을 먹어요."},
+    {"id":"R8","name":"낮문어","latin":"Octopus cyanea","photo":true,"tier":1,"info":"낮에도 사냥해요. 바위에 맞춰 몸빛을 바꿀 수 있어요."},
     {"id": "O1", "name": "무지개 방어", "latin": "Elagatis bipinnulata", "photo": true, "tier": 0, "info": "파랑과 노랑이 몸을 따라 길게 이어져요."},
     {"id": "O2", "name": "가다랑어", "latin": "Katsuwonus pelamis", "photo": false, "tier": 0, "info": "배에 길쭉한 줄무늬가 있어요."},
     {"id": "O3", "name": "황다랑어", "latin": "Thunnus albacares", "photo": false, "tier": 1, "info": "노란 지느러미가 초승달처럼 휘어요."},
     {"id": "O4", "name": "만새기", "latin": "Coryphaena hippurus", "photo": false, "tier": 1, "info": "등에 길게 이어진 지느러미를 찾아봐요."},
-    {"id": "O5", "name": "비단상어", "latin": "Carcharhinus falciformis", "photo": true, "tier": 2, "info": "넓은 바다를 헤엄쳐요. 배에서 멀리 바라봐요."}
+    {"id": "O5", "name": "비단상어", "latin": "Carcharhinus falciformis", "photo": true, "tier": 2, "info": "넓은 바다를 헤엄쳐요. 배에서 멀리 바라봐요."},
+    {"id":"O6","name":"빙글 긴부리돌고래","latin":"Stenella longirostris","photo":true,"tier":1,"info":"아톨 밖으로 무리 지어 나가요. 뛰어올라 빙글 돌기도 해요."},
+    {"id":"O7","name":"별무늬 고래상어","latin":"Rhincodon typus","photo":true,"tier":2,"info":"아톨 바깥쪽에서도 만나요. 하얀 점의 자리가 저마다 달라요."}
 ];
 
 export const stories = {
+    "M5": ["세연|나무 그림자가 등에 남았어!", "미루|그늘 밖에서도 줄무늬가 따라가네."],
+    "M6": ["미루|밤도 아닌데 별이 움직여!", "세연|하얀 점 옆으로 가느다란 꼬리가 보여."],
+    "L6": ["세연|해초 한 잎이 똑 잘렸어.", "미루|거북이가 풀밭을 다듬고 있나 봐!"],
+    "L7": ["미루|누가 자를 대고 선을 그었나?", "세연|노란 선을 따라가면 입이 나와!"],
+    "R7": ["미루|언니, 저 거북이는 부리가 뾰족해.", "세연|좁은 틈에서 밥을 꺼내기 좋겠다!"],
+    "R8": ["세연|방금 돌멩이가 눈을 깜빡였어!", "미루|다리도 폈어. 문어였구나!"],
+    "O6": ["미루|하나, 둘… 몇 바퀴 돌았지?", "세연|눈으로 따라가다가 나도 빙글 돌았어!"],
+    "O7": ["세연|전에 만난 그 친구일까?", "미루|등의 별자리를 그려 두자. 다음엔 알아볼 수 있게!"],
     "pier": [
         "세연|어? 내 발자국 옆에 작은 발자국이 또 있네.",
         "미루|내 거야! 난 미루. 언니도 저 반짝이는 거 봤어?",
@@ -184,7 +200,7 @@ export function nextLine(state) {
 
 
 // Postgame free fishing: the same catch engine as the mainland, but a separate
-// pool and collection. Previously photographed species are virtual catch/release.
+// pool and collection. The photo flag selects contact-free observation with the same input.
 const voyageBalance = [
     { grade: 'N', baseWeight: 38, baseReward: 140, catchMax: 140, difficulty: 1.2, scale: 0.20 },
     { grade: 'R', baseWeight: 15, baseReward: 240, catchMax: 260, difficulty: 2.0, scale: 0.32 },

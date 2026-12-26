@@ -1,5 +1,6 @@
-import { voyageFish } from '../data/MaldivesData.js?v=freeplay2';
-import { saveGameData, loadGameData } from '../utils/Storage.js?v=voyage1';
+import { travelGear } from '../data/Tide.js?v=tide1';
+import { voyageFish } from '../data/MaldivesData.js?v=tide1';
+import { saveGameData, loadGameData } from '../utils/Storage.js?v=tide1';
 import {
     COMBO_BOOK_ENTRIES,
     getComboEntryById,
@@ -454,6 +455,22 @@ export default class PlayerModel {
         return true;
     }
 
+    buyTravelGear(id) {
+        const item = travelGear.find(entry => entry.id === id);
+        const old = this.maldives;
+        if (!item || old.stage !== 'ticket' || old.gear?.[id] ||
+            !Number.isSafeInteger(this.gold) || this.gold < item.price) return false;
+        this.maldives = { ...old, gear: { ...old.gear, [id]: true } };
+        this.gold -= item.price;
+        if (!this.persist()) {
+            this.gold += item.price;
+            this.maldives = old;
+            return false;
+        }
+        this.listeners.forEach(callback => callback(this));
+        return true;
+    }
+
     // Settle discovery and coins in one write. Do not touch mainland fish counts,
     // legacy photo/story progress, or the one-time ticket entitlement.
     recordVoyageCatch(fishId, gold) {
@@ -461,8 +478,11 @@ export default class PlayerModel {
             !Number.isSafeInteger(gold) || gold < 0 || !Number.isSafeInteger(this.gold + gold)) return false;
         const old = this.maldives, oldGold = this.gold;
         const found = { ...(old.found || {}) };
+        const zone = fishId[0];
+        const repeats = { ...old.repeats };
+        repeats[zone] = found[fishId] ? Math.min(3, (repeats[zone] || 0) + 1) : 0;
         found[fishId] = (found[fishId] || 0) + 1;
-        this.maldives = { ...old, found, zone: fishId[0] };
+        this.maldives = { ...old, found, zone, repeats };
         this.gold += gold;
         if (!this.persist()) {
             this.maldives = old; this.gold = oldGold;

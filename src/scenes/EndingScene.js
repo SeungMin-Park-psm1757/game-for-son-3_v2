@@ -1,4 +1,4 @@
-import { TRAVEL_REWARD } from '../models/PlayerModel.js?v=voyage1';
+import { TRAVEL_REWARD } from '../models/PlayerModel.js?v=tide1';
 import { fitBackgroundCover } from '../utils/ImagePresentation.js';
 export default class EndingScene extends Phaser.Scene {
     constructor() {
@@ -50,12 +50,12 @@ export default class EndingScene extends Phaser.Scene {
 
         // 엔딩 스토리 대화문
         const storyLines = [
-            { speaker: '정우', portrait: 'char_jeongwoo', text: '세연아, 보물섬에서 마지막 보물을 가져왔어.' },
-            { speaker: '정우', portrait: 'char_jeongwoo', text: '뚜껑을 열어 봐. 이 안에 든 장난감은 네 거야!' },
-            { speaker: '세연', portrait: 'char_seyeon', text: '우와! 오빠, 이번엔 내가 오빠한테 보물을 찾아 줄게!' },
-            { speaker: '엄마', portrait: 'char_mom', text: '우리 정우... 보물섬까지 가서 이렇게까지... 엄마가 너무 자랑스럽다 ㅠㅠ' },
-            { speaker: '아빠', portrait: 'char_dad', text: '(전화) 정우야! 보물섬의 전설을 이뤘다며?! 최고의 오빠구나! 사랑한다 아들!' },
-            { speaker: '정우', portrait: 'char_jeongwoo', text: '히히... 당연하지! 나는 세연이의 최고의 오빠이자, 전설의 낚시꾼이니까!! 😎🐟✨' }
+            { speaker: '정우', portrait: 'char_jeongwoo', text: '세연아, 보물섬에서 가져온 마지막 보물이야.' },
+            { speaker: '정우', portrait: 'char_jeongwoo', text: '뚜껑을 열어 봐. 이 장난감은 네 거야!' },
+            { speaker: '세연', portrait: 'char_seyeon', text: '우와! 다음엔 내가 오빠 보물을 찾아 줄게!' },
+            { speaker: '엄마', portrait: 'char_mom', text: '얘들아, 아빠한테 전화 왔어. 같이 얘기할까?' },
+            { speaker: '아빠', portrait: 'char_dad', text: '세연이 웃는 소리가 부대까지 다 들리네! 정우야, 잘했어.' },
+            { speaker: '정우', portrait: 'char_jeongwoo', text: '아빠, 다음엔 다 같이 가요. 세연이가 선장이래요!' }
         ];
 
         this.currentLineIndex = 0;
@@ -65,23 +65,18 @@ export default class EndingScene extends Phaser.Scene {
         this.dialogBg = this.add.rectangle(width / 2, height * 0.75, width * 0.9, 366, 0x102c39, 0.96).setStrokeStyle(4, 0xe2bd78)
             .setDepth(10);
 
-        // 초상화 (시각적 크기 약 200px 타겟)
-        this.portrait = this.add.image(135, height * 0.75, 'char_jeongwoo').setDepth(11);
-        const targetPortraitSize = 200;
-        const basePortraitScale = targetPortraitSize / this.portrait.width;
-        this.portrait.setScale(basePortraitScale);
-        this.portrait.setData('baseScale', basePortraitScale);
+        this.portrait = this.add.image(138, height * 0.75, 'char_jeongwoo').setDepth(11);
 
         // 이름표
-        this.speakerText = this.add.text(240, height * 0.75 - 162, '', {
+        this.speakerText = this.add.text(252, height * 0.75 - 162, '', {
             fontSize: '28px', fontFamily: 'Arial', color: '#FFD700',
             fontStyle: 'bold', stroke: '#000', strokeThickness: 2
         }).setDepth(11);
 
         // 본문 텍스트
-        this.dialogText = this.add.text(240, height * 0.75 - 116, '', {
+        this.dialogText = this.add.text(252, height * 0.75 - 110, '', {
             fontSize: '32px', fontFamily: 'Arial', color: '#FFFFFF',
-            wordWrap: { width: width * 0.59 }, lineSpacing: 8
+            wordWrap: { width: width * 0.95 - 274 }, lineSpacing: 8
         }).setDepth(11);
 
         // 계속 안내
@@ -95,13 +90,13 @@ export default class EndingScene extends Phaser.Scene {
         });
 
         // 타이틀
-        this.add.text(width / 2, height * 0.15, '🎉 THE END 🎉', {
+        this.add.text(width / 2, height * 0.15, '보물섬의 선물', {
             fontSize: '72px', fontFamily: 'Arial', color: '#FFD700',
             stroke: '#102c39', strokeThickness: 8,
             shadow: { offsetX: 3, offsetY: 3, color: '#000', blur: 5, fill: true }
         }).setOrigin(0.5).setDepth(5);
 
-        this.add.text(width / 2, height * 0.28, '정우의 낚시 대모험 — 完', {
+        this.add.text(width / 2, height * 0.28, '정우의 낚시 대모험 · 본편 끝', {
             fontSize: '32px', fontFamily: 'Arial', color: '#ffedb7',
             stroke: '#102c39', strokeThickness: 3
         }).setOrigin(0.5).setDepth(5);
@@ -132,7 +127,8 @@ export default class EndingScene extends Phaser.Scene {
         }
 
         // 등장 애니메이션
-        const baseScale = this.portrait.getData('baseScale') || (200 / this.portrait.width);
+        this.tweens.killTweensOf(this.portrait);
+        const baseScale = Math.min(192 / this.portrait.width, 238 / this.portrait.height);
         this.tweens.add({ targets: this.portrait, scale: { from: baseScale * 0.88, to: baseScale }, duration: 200 });
     }
 
@@ -156,7 +152,7 @@ export default class EndingScene extends Phaser.Scene {
 
         this.add.text(width / 2, height * 0.5, earned
             ? `여행 축하금 +${TRAVEL_REWARD}G!\n\n상점 → 선물에서\n몰디브 티켓을 살 수 있어!`
-            : '감사합니다! 정우가 훌륭한 오빠가 되었습니다!\n\n🐟 물고기도, 가족도, 모두 행복합니다 🐟', {
+            : '오늘의 보물은 세연이의 웃음소리!\n\n다음엔 어느 바다로 떠날까?', {
             fontSize: earned ? '34px' : '28px', fontFamily: 'Arial', color: '#ffedb7',
             stroke: '#102c39', strokeThickness: 6,
             align: 'center', lineSpacing: 10

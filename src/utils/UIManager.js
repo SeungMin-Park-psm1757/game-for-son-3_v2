@@ -1,6 +1,7 @@
-import { GIFT_COST, TICKET_COST } from '../models/PlayerModel.js?v=voyage1';
-import { artUrl } from './PaintedArt.js?v=freeplay2';
-import { voyageFish, voyageZoneName, voyageCollected } from '../data/MaldivesData.js?v=freeplay2';
+import { travelGear, tideProgress } from '../data/Tide.js?v=tide1';
+import { GIFT_COST, TICKET_COST } from '../models/PlayerModel.js?v=tide1';
+import { artUrl } from './PaintedArt.js?v=tide1';
+import { voyageFish, voyageZoneName, voyageCollected } from '../data/MaldivesData.js?v=tide1';
 import { arithmetic } from './FamilyPlay.js';
 // DOM 오버레이를 담당하는 UI 모듈
 // 상점, 퀴즈 팝업 등 Canvas 외부의 HTML 요소를 제어합니다.
@@ -1193,38 +1194,37 @@ export default class UIManager {
             }
         };
 
-        // 한국 어부 아저씨 NPC 대사 10가지
-        const npcQuotes = [
-            "오늘은 물결이 좋구나. 손맛 제대로 볼 것 같은데?",
-            "왔구나 정우야. 장비 한 번 점검하고 힘차게 나가 보자꾸나.",
-            "급할수록 큰 고기는 놓치는 법이지. 차분하게 골라 보게.",
-            "허허, 자네 눈빛 보니 오늘도 빈손으로는 안 돌아오겠어.",
-            "릴 소리만 들어도 컨디션이 보인다니까. 오늘은 아주 좋구먼.",
-            "낚싯대는 주인 손을 닮는다더니, 자네 것도 점점 든든해지네.",
-            "기다림도 실력이지만, 준비가 좋으면 기다림이 짧아지는 법이지.",
-            "바다가 날마다 표정이 다르니 장비도 그때그때 맞춰 줘야 해.",
-            "정우야, 오늘은 욕심보다 감각이 먼저다. 감이 오면 바로 채는 거야.",
-            "허허, 실력이 붙을수록 장비 욕심도 나는 법이지. 잘 왔네."
+        const trip = this.playerModel.maldives;
+        const quotes = [
+            '손이 쉬고 싶으면 꾹 눌러 봐. 놓아도 게이지는 그대로야!',
+            '동그라미 가운데를 겨눠 봐. 귀한 친구가 올지도 몰라.',
+            '내가 만든 릴은 왜 조용하냐고? 물고기 낮잠 시간이거든!',
+            '수족관에서 돋보기를 써 봐. 작은 비늘도 반짝인단다.',
+            '오늘 바람이 딱 좋네. 내 모자만 벌써 출항했지 뭐야!'
         ];
-        const randomQuote = this.pickRandom(npcQuotes);
-
-        // 낚싯대(Rod Power) 레벨에 따른 NPC 아바타 변화 로직
-        const rodLevel = s.rodPower;
-        let npcAvatar = '👴'; // Lv 1~4
-        if (rodLevel >= 15) {
-            npcAvatar = '👑'; // Lv 15~ (만렙 근처)
-        } else if (rodLevel >= 10) {
-            npcAvatar = '🤠'; // Lv 10~14
-        } else if (rodLevel >= 5) {
-            npcAvatar = '😎'; // Lv 5~9
-        }
+        if (trip.stage === 'ticket') quotes.push(
+            '수족관에 바다 창을 달았어. 몰디브 친구들 잘 보이니?',
+            '미루가 망원경으로 뭘 찾게? 세연이 간식 가방이래!',
+            '몰디브에선 세 번 만날 때마다 바다 행사가 열려.'
+        );
+        this.shopVisit = ((this.shopVisit ?? -1) + 1) % quotes.length;
+        const randomQuote = quotes[this.shopVisit];
         const shopkeeperPortraitHTML = `
-            <div class="npc-avatar npc-avatar-portrait shopkeeper-avatar-card" id="npc-avatar-display" aria-label="상점 할아버지">
+            <div class="npc-avatar npc-avatar-portrait shopkeeper-avatar-card">
                 <img src="${artUrl('char_shopkeeper')}" alt="" class="harbor-portrait">
-                <div class="shopkeeper-avatar-emoji">${npcAvatar}</div>
-                <span class="npc-avatar-badge">상점 할아버지</span>
+                <span class="npc-avatar-badge">상점 아저씨</span>
             </div>
         `;
+        const voyageGearHTML = trip.stage === 'ticket' ? travelGear.map(item => {
+            const owned = !!trip.gear?.[item.id];
+            const poor = this.playerModel.gold < item.price;
+            return `<div class="upgrade-item tide-item">
+                <img src="assets/painted/tide/${item.id}.webp" alt="">
+                <div class="up-info"><h3>${item.name}</h3><p>${item.info}</p></div>
+                <button data-gear="${item.id}" ${owned || poor ? 'disabled' : ''}>
+                ${owned ? '사용 중' : item.price + 'G' + (poor ? ' 부족' : '')}</button>
+            </div>`;
+        }).join('') : '';
 
         const { stage } = this.playerModel.maldives;
         const travelRow = (title, description, button = '') => `
@@ -1351,6 +1351,7 @@ export default class UIManager {
                 <div class="shop-tabs" style="display:flex; justify-content:space-around; margin-bottom: 10px; border-bottom: 2px solid #e1cca9; padding-bottom:5px;">
                     <button id="tab-upgrade" class="shop-tab-btn active" style="flex:1; padding:10px; font-size:16px; font-weight:bold; background:#235359; color:white; border:none; border-radius:10px 0 0 0;">👨‍🔧 장비</button>
                     <button id="tab-bait" class="shop-tab-btn" style="flex:1; padding:10px; font-size:16px; font-weight:bold; background:#e1cca9; color:#333; border:none;">🎣 특수 미끼</button>
+                    ${voyageGearHTML ? '<button id="tab-travel" class="shop-tab-btn">여행</button>' : ''}
                     <button id="tab-seyeon" class="shop-tab-btn" style="flex:1; padding:10px; font-size:16px; font-weight:bold; background:#e1cca9; color:#333; border:none; border-radius:0 10px 0 0;">👧 선물</button>
                 </div>
 
@@ -1409,11 +1410,17 @@ export default class UIManager {
                         </div>
                     </div>
 
+                    ${voyageGearHTML ? `<div id="content-travel" class="tab-content">
+                        <div class="shop-npc">${shopkeeperPortraitHTML}
+                            <div class="npc-bubble" role="status">탐험 Lv.${tideProgress(trip).level} · 한 번 사면 몰디브에서 계속 쓸 수 있어!</div>
+                        </div>
+                        <div class="upgrade-list">${voyageGearHTML}</div>
+                    </div>` : ''}
                     <!-- 세연이 선물사기 탭 -->
                     <div id="content-seyeon" class="tab-content" style="display:none;">
                         <div class="shop-npc" style="background:#FFF0F5; border-color:#FFB6C1;">
-                            <div class="npc-avatar" id="seyeon-avatar-display">👧</div>
-                            <div class="npc-bubble" style="border-color:#873c50; color:#C71585;" id="seyeon-bubble">"오빠 낚시 열심히 해! 까까 사줘!!"</div>
+                            <div class="npc-avatar" id="seyeon-avatar-display"><img class="harbor-portrait" src="${artUrl('char_seyeon')}" alt="세연"></div>
+                            <div class="npc-bubble" style="border-color:#873c50; color:#C71585;" id="seyeon-bubble">"오빠, 오늘은 뭐가 제일 반짝였어?"</div>
                         </div>
                         <div class="upgrade-list">
                             ${endingItemHTML}
@@ -1431,42 +1438,38 @@ export default class UIManager {
         document.getElementById('shop-close-btn').onclick = () => { this.closePopup(); };
 
         // 탭 전환 로직
-        const tabUpgrade = document.getElementById('tab-upgrade');
-        const tabBait = document.getElementById('tab-bait');
-        const tabSeyeon = document.getElementById('tab-seyeon');
-        const contentUpgrade = document.getElementById('content-upgrade');
-        const contentBait = document.getElementById('content-bait');
-        const contentSeyeon = document.getElementById('content-seyeon');
-
+        const tabs = { upgrade: '#235359', bait: '#514264', seyeon: '#873c50' };
+        if (voyageGearHTML) tabs.travel = '#145361';
         const switchTab = (tabStr, playSound = false) => {
             if (playSound) window.gameManagers.soundManager.playCoin();
-            if (tabStr === 'upgrade') {
-                tabUpgrade.style.background = '#235359'; tabUpgrade.style.color = 'white';
-                tabBait.style.background = '#e1cca9'; tabBait.style.color = '#333';
-                tabSeyeon.style.background = '#e1cca9'; tabSeyeon.style.color = '#333';
-                contentUpgrade.style.display = 'block';
-                contentBait.style.display = 'none';
-                contentSeyeon.style.display = 'none';
-            } else if (tabStr === 'bait') {
-                tabUpgrade.style.background = '#e1cca9'; tabUpgrade.style.color = '#333';
-                tabBait.style.background = '#514264'; tabBait.style.color = 'white';
-                tabSeyeon.style.background = '#e1cca9'; tabSeyeon.style.color = '#333';
-                contentUpgrade.style.display = 'none';
-                contentBait.style.display = 'block';
-                contentSeyeon.style.display = 'none';
-            } else {
-                tabUpgrade.style.background = '#e1cca9'; tabUpgrade.style.color = '#333';
-                tabBait.style.background = '#e1cca9'; tabBait.style.color = '#333';
-                tabSeyeon.style.background = '#873c50'; tabSeyeon.style.color = 'white';
-                contentUpgrade.style.display = 'none';
-                contentBait.style.display = 'none';
-                contentSeyeon.style.display = 'block';
+            for (const [id, color] of Object.entries(tabs)) {
+                const tab = document.getElementById('tab-' + id);
+                const selected = tabStr === id;
+                tab.style.background = selected ? color : '#e1cca9';
+                tab.style.color = selected ? 'white' : '#333';
+                tab.setAttribute('aria-pressed', String(selected));
+                document.getElementById('content-' + id).style.display = selected ? 'block' : 'none';
             }
+            this.container.querySelector('.shop-content').scrollTop = 0;
         };
-
-        tabUpgrade.onclick = () => switchTab('upgrade', true);
-        tabBait.onclick = () => switchTab('bait', true);
-        tabSeyeon.onclick = () => switchTab('seyeon', true);
+        for (const id of Object.keys(tabs)) {
+            document.getElementById('tab-' + id).onclick = () => switchTab(id, true);
+        }
+        for (const button of this.container.querySelectorAll('[data-gear]')) {
+            button.onclick = () => {
+                const id = button.dataset.gear;
+                if (!this.playerModel.buyTravelGear(id)) {
+                    this.container.querySelector('#content-travel .npc-bubble').textContent = '구매하지 못했어. 저장 공간과 골드를 확인해 줘.';
+                    return;
+                }
+                window.gameManagers.soundManager.playCoin();
+                const scene = window.gameManagers._phaserGame.scene;
+                if (scene.isActive('GameScene')) scene.getScene('GameScene').updateGoalText();
+                this.openShop('travel');
+                const item = travelGear.find(entry => entry.id === id);
+                this.container.querySelector('#content-travel .npc-bubble').textContent = item.name + ' 준비 끝! ' + item.info;
+            };
+        }
 
         // 초기 탭 설정
         switchTab(initialTab, false);
@@ -1499,14 +1502,14 @@ export default class UIManager {
                         if (statName === 'rodLuck') maxMsg = '행운의 여신이 자네 편이야!';
                         if (statName === 'focusRing') maxMsg = '독수리의 눈을 가졌구만!';
 
-                        alert(`✨ [${statName.toUpperCase()} MAX 달성] ✨\n할아버지: "${maxMsg}"`);
+                        alert(`✨ [${statName.toUpperCase()} MAX 달성] ✨\n아저씨: "${maxMsg}"`);
 
                         // 올맥스 체크
                         const allMax = Object.keys(shopData).every(k => this.playerModel.stats[k] >= shopData[k].max);
                         if (allMax && !this.playerModel.allMaxCelebrated) {
                             this.playerModel.allMaxCelebrated = true;
                             setTimeout(() => {
-                                alert("🌟 전설의 낚시꾼 🌟\n상점 할아버지: '허허... 내 평생 자네 같은 낚시꾼은 처음일세. 모든 기술을 완벽하게 터득했군!'");
+                                alert("🌟 전설의 낚시꾼 🌟\n상점 아저씨: '허허... 내 평생 자네 같은 낚시꾼은 처음일세. 모든 기술을 완벽하게 터득했군!'");
                             }, 500);
                         }
                     } else {
@@ -1533,7 +1536,9 @@ export default class UIManager {
                             }
                         }
                     }
+                    const message = bubble.innerText;
                     this.openShop('upgrade');
+                    this.container.querySelector('#content-upgrade .npc-bubble').innerText = message;
                 } else {
                     window.gameManagers.soundManager.playError();
                     bubble.innerText = this.pickRandom([
@@ -1758,13 +1763,7 @@ export default class UIManager {
                         setTimeout(() => newSBubble.classList.remove('quiz-shake'), 400);
                     }
 
-                    if (newSdAvatar) {
-                        newSdAvatar.innerHTML = '😍';
-                        setTimeout(() => {
-                            const currentSdAvatar = document.getElementById('seyeon-avatar-display');
-                            if (currentSdAvatar) currentSdAvatar.innerHTML = '👧';
-                        }, 1500);
-                    }
+                    newSdAvatar?.classList.add('quiz-shake');
                 } else {
                     window.gameManagers.soundManager.playError();
                     sBubble.innerText = this.pickRandom([
@@ -1826,7 +1825,7 @@ export default class UIManager {
                 </article>`;
         }).join('');
         this.container.innerHTML = `<div id="voyage-book-popup" class="popup-box encyclopedia-popup">
-            <div class="shop-header encyclopedia-header"><div><h2>몰디브 도감 📖</h2><p>도감 ${voyageCollected(state)} / 20종</p></div>
+            <div class="shop-header encyclopedia-header"><div><h2>몰디브 도감 📖</h2><p>도감 ${voyageCollected(state)} / ${voyageFish.length}종</p></div>
             <button id="voyage-book-close">❌ 닫기</button></div>
             <div class="encyclopedia-scroll"><div class="collection-action-row"><button id="voyage-book-mainland" class="collection-action-btn">본편 도감</button></div>
             <div class="encyclopedia-grid">${cards}</div></div></div>`;

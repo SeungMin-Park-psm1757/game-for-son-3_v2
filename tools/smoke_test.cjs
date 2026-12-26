@@ -232,9 +232,11 @@ async function openOnlyScene(page, key, config) {
           const instruction=scene.uiElements.instruction.getBounds();
           const character=scene.character.getBounds();
           return {goal:{top:goal.top,bottom:goal.bottom},
-            instruction:{bottom:instruction.bottom},character:{top:character.top}};
+            instruction:{top:instruction.top,bottom:instruction.bottom},
+            character:{top:character.top,bottom:character.bottom},height:scene.scale.height};
         });
-        assert(layout.goal.top>=layout.instruction.bottom+1 &&
+        assert(layout.goal.top>=0 && layout.instruction.bottom<=layout.height &&
+          layout.instruction.top>=layout.character.bottom+1 &&
           layout.goal.bottom<=layout.character.top-1,
           'Current chapter goal covers instruction or character: '+JSON.stringify(layout));
       }

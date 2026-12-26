@@ -13,36 +13,37 @@ export default class StoryScene extends Phaser.Scene {
         this.nextSceneData = data.nextSceneData || {};
 
         this.currentDialogIndex = 0;
+        this.ending = false;
     }
 
     create() {
         const width = this.scale.width;
         const height = this.scale.height;
 
-        // 배경 이미지 (가족이 있는 집 분위기 — 게임 배경을 어둡고 따뜻하게 처리)
-        this.bg = this.add.image(width / 2, height / 2, 'bg_freshwater');
+        // 첫 만남과 보스 대화에서는 돌아갈 낚시터의 풍경을 보여 준다.
+        const region = this.nextSceneData.region;
+        const backdrop = [null, 'bg_freshwater', 'bg_coast', 'bg_sea', 'bg_treasure_island'][region];
+        this.bg = this.add.image(width / 2, height / 2, backdrop || 'harbor');
         fitBackgroundCover(this.bg, width, height);
         this.bg.setTint(0xe1c6a9); // 따뜻한 갈색 톤으로 어둡게
 
         // 반투명 오버레이 (대화에 집중할 수 있도록)
         this.add.rectangle(0, 0, width, height, 0x101d34, 0.25).setOrigin(0, 0);
 
-        // 초상화 이미지 객체 (512x512 표준 크기 기반)
-        this.portraitImage = this.add.image(width * 0.22, height * 0.48, 'char_jeongwoo');
-        this.portraitImage.setScale(0.45);
-        this.portraitImage.setVisible(false);
-
         // 대화상자 UI 디자인
-        const dialogBoxWidth = width * 0.8;
+        const dialogBoxWidth = width * 0.9;
         const dialogBoxHeight = height * 0.3;
         const dialogBoxX = width / 2;
         const dialogBoxY = height * 0.8;
 
+        const dialogTop = dialogBoxY - dialogBoxHeight / 2;
+        this.portraitImage = this.add.image(width / 2, dialogTop - 4, 'char_jeongwoo')
+            .setOrigin(0.5, 1).setVisible(false);
         this.dialogBg = this.add.rectangle(dialogBoxX, dialogBoxY, dialogBoxWidth, dialogBoxHeight, 0x102c39, 0.96)
             .setStrokeStyle(4, 0xe2bd78);
 
         // 발화자 이름 표시 (대화상자 왼쪽 위)
-        this.speakerText = this.add.text(dialogBoxX - dialogBoxWidth / 2 + 20, dialogBoxY - dialogBoxHeight / 2 - 40, '', {
+        this.speakerText = this.add.text(dialogBoxX - dialogBoxWidth / 2 + 32, dialogTop + 26, '', {
             fontSize: '32px',
             fontFamily: 'Arial',
             color: '#FFD700',
@@ -52,21 +53,21 @@ export default class StoryScene extends Phaser.Scene {
         }).setOrigin(0, 0);
 
         // 대화 내용
-        this.dialogText = this.add.text(dialogBoxX - dialogBoxWidth / 2 + 40, dialogBoxY - dialogBoxHeight / 2 + 30, '', {
-            fontSize: '28px',
+        this.dialogText = this.add.text(dialogBoxX - dialogBoxWidth / 2 + 32, dialogTop + 90, '', {
+            fontSize: '34px',
             fontFamily: 'Arial',
             color: '#FFFFFF',
             wordWrap: { width: dialogBoxWidth - 80 },
             lineSpacing: 10
         }).setOrigin(0, 0);
 
-        // 건너뛰기 버튼 (위치 하향 조정: 24, 80 - 모바일 노치 회피)
-        const skipBtn = this.add.text(24, 80, '⏭️ 건너뛰기', {
-            fontSize: '20px',
+        // 상단 메뉴 아래에 손가락으로 누를 수 있는 크기로 표시한다.
+        const skipBtn = this.add.text(36, 128, '건너뛰기  ›', {
+            fontSize: '32px',
             fontFamily: 'Arial',
             color: '#FFFFFF',
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            padding: { x: 10, y: 5 },
+            backgroundColor: '#102c39',
+            padding: { x: 30, y: 32 },
             stroke: '#000000',
             strokeThickness: 2
         }).setOrigin(0, 0).setInteractive({ useHandCursor: true });
@@ -80,10 +81,10 @@ export default class StoryScene extends Phaser.Scene {
         skipBtn.on('pointerout', () => skipBtn.clearTint());
 
         // 클릭 안내 텍스트
-        this.nextIndicator = this.add.text(dialogBoxX + dialogBoxWidth / 2 - 20, dialogBoxY + dialogBoxHeight / 2 - 20, '▼ 클릭해서 다음으로', {
-            fontSize: '20px',
+        this.nextIndicator = this.add.text(dialogBoxX + dialogBoxWidth / 2 - 20, dialogBoxY + dialogBoxHeight / 2 - 20, '눌러서 다음으로  ▾', {
+            fontSize: '28px',
             fontFamily: 'Arial',
-            color: '#AAAAAA'
+            color: '#ffedb7'
         }).setOrigin(1, 1);
 
         // 애니메이션 통통 튀는 효과
@@ -129,11 +130,16 @@ export default class StoryScene extends Phaser.Scene {
 
         if (data.portrait && this.textures.exists(data.portrait)) {
             this.portraitImage.setTexture(data.portrait);
+            const isFish = data.portrait.startsWith('fish_');
+            this.portraitImage.setY(this.dialogBg.getBounds().top - (isFish ? 104 : 4));
             this.portraitImage.setVisible(true);
 
-            // 초상화 시각적 크기 고정 (512 기준 0.45배 = 약 230px)
-            const targetPortraitSize = 230;
-            const targetScale = targetPortraitSize / this.portraitImage.width;
+            // 전체 머리와 지느러미를 포함해 비율을 유지한다.
+            this.tweens.killTweensOf(this.portraitImage);
+            const targetScale = Math.min(
+                this.scale.width * 0.68 / this.portraitImage.width,
+                this.scale.height * 0.34 / this.portraitImage.height
+            );
 
             // 등장 애니메이션
             this.portraitImage.setScale(targetScale * 0.88);
@@ -141,7 +147,7 @@ export default class StoryScene extends Phaser.Scene {
                 targets: this.portraitImage,
                 scale: targetScale,
                 duration: 250,
-                ease: 'Back.easeOut'
+                ease: 'Sine.easeOut'
             });
         } else {
             this.portraitImage.setVisible(false);
@@ -157,6 +163,8 @@ export default class StoryScene extends Phaser.Scene {
     }
 
     endStory() {
+        if (this.ending) return;
+        this.ending = true;
         // 스토리 종료 후 다음 씬으로 전환
         this.input.off('pointerdown'); // 클릭 이벤트 해제
 
